@@ -2,7 +2,147 @@
 
 Comportamiento del firmware del ESP32-C3: arranque y red, scheduling, RTC, sesión, Wi-Fi del usuario y OTA. Es común a las dos bases de firmware (`ESP32_controller/`, Arduino-ESP32, y `firmware/`, ESP-IDF, rama `esp-idf-migration`): describe lo que hace el dispositivo, y la última sección resume en qué difieren. Para las rutas HTTP, ver [`API-device.md`](API-device.md); para el diseño del sistema y del portal, [`ARCHITECTURE.md`](ARCHITECTURE.md); para pines y periféricos, [`HARDWARE.md`](HARDWARE.md).
 
+## 1. Overview
+
+### Responsabilidad y alcance
+
+### Plataformas de firmware
+
+### Relación con el hardware y el portal
+
+## 2. Firmware architecture
+
+### Organización del código
+
+### Módulos principales (Plant, utils, Constants)
+
+### Modelo de ejecución (setup() / loop())
+
+### Gestión de estados y actuadores
+
+## 3. System initialization and network
+
+### Secuencia de arranque
+
+### Inicialización de periféricos
+
+### Access Point y captive portal
+
+### Modo AP+STA
+
+### Configuración de red
+
+## 4. Crop control and scheduling
+
+### Parámetros del cultivo
+
+### Control de iluminación
+
+### Riego y ventilación
+
+### Frecuencias y duraciones
+
+### Master switch
+
+### Edad del cultivo
+
+## 5. Time management
+
+### RTC DS3231
+
+### Sincronización de hora
+
+### Validación del reloj
+
+### Modo seguro y recuperación
+
+## 6. Configuration and persistence
+
+### Parámetros en RAM
+
+### Persistencia NVS
+
+### Namespaces y estructura de datos
+
+### Aplicación en vivo
+
+### Nuevo cultivo y factory reset
+
+## 7. Web services and authentication
+
+### Servidor HTTP
+
+### Comunicación con el portal
+
+### Sesiones y tokens
+
+### Registro y autenticación
+
+### Protección de endpoints
+
+### Rate limiting
+
+## 8. Wi-Fi management
+
+### Configuración STA
+
+### Escaneo de redes
+
+### Conexión no bloqueante
+
+### Persistencia de credenciales
+
+### Reconexión
+
+## 9. Firmware update (OTA)
+
+### OTA local
+
+### Tabla de particiones
+
+### Autenticación e integridad
+
+### Limitaciones y rollback
+
+### OTA remota sobre TLS (planificada)
+
+## 10. Backend connectivity
+
+### Aprovisionamiento
+
+### Identidad del dispositivo
+
+### Autenticación
+
+### REST / MQTT
+
+### Consideraciones de TLS
+
+### Estado de implementación
+
+## 11. Build and deployment
+
+### Dependencias
+
+### Configuración de compilación
+
+### Compilación y flasheo
+
+### Consideraciones sobre particiones y NVS
+
+## 12. Firmware implementations
+
+### Arduino-ESP32
+
+### ESP-IDF
+
+### Diferencias entre implementaciones
+
+### Criterios de paridad funcional
+
 ---
+
+<!-- Contenido previo del documento, pendiente de redistribuir en las secciones 1-12. Se elimina al terminar. -->
 
 ## Hardware (ESP32-C3, ver `Constants.h`)
 - Lámpara → GPIO 0 (salida digital ON/OFF, activa en bajo: nivel bajo enciende), LED azul → GPIO 1 (canal 1), LED rojo → GPIO 2 (canal 2)
