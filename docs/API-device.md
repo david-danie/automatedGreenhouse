@@ -105,7 +105,7 @@ Estado del dispositivo. Es la primera llamada que hace el front para decidir qu�
 | `wifiConnected` | bool | Estado del STA (conexión a la red del usuario) |
 | `wifiSsid` | string | SSID asociado, o `""` si el STA no está conectado |
 | `firmwareVersion` | string | Versión del binario en ejecución (constante de compilación `firmwareVersion` en `Constants.h`, **no** un valor en NVS: así cada binario reporta lo que realmente es tras un OTA). La vista OTA del portal la muestra; si falta, pinta "desconocida" |
-| `rtcValid` | bool | Salud del reloj. En `false` el firmware **no acciona nada** aunque `enable` sea `true` (ver [nota sobre el RTC](FIRMWARE.md#nota-sobre-el-rtc-y-el-modo-seguro)). El portal lo usa para el tercer estado del indicador; el backend lo querrá como telemetría |
+| `rtcValid` | bool | Salud del reloj. En `false` el firmware **no acciona nada** aunque `enable` sea `true` (ver [nota sobre el RTC](FIRMWARE.md#modo-seguro-y-recuperación)). El portal lo usa para el tercer estado del indicador; el backend lo querrá como telemetría |
 
 **Presentes solo si `hasRegisteredUser == true`:**
 
@@ -117,15 +117,15 @@ Estado del dispositivo. Es la primera llamada que hace el front para decidir qu�
 | `fpOff` | 0–23 | Hora de apagado del fotoperiodo |
 | `ledAzul` | 0–100 | Espectro azul (%) |
 | `ledRojo` | 0–100 | Espectro rojo (%) |
-| `lampara` | 0 / 1 | Lámpara ON/OFF (ver [nota sobre `lampara`](FIRMWARE.md#nota-sobre-lampara)) |
-| `irrH` | horas | Intervalo de riego (ver [nota de frecuencias](FIRMWARE.md#nota-de-frecuencias)) |
+| `lampara` | 0 / 1 | Lámpara ON/OFF (ver [nota sobre `lampara`](FIRMWARE.md#control-de-iluminación)) |
+| `irrH` | horas | Intervalo de riego (ver [nota de frecuencias](FIRMWARE.md#frecuencias-y-duraciones)) |
 | `irrM` | 0–59 | Duración del riego (min) |
 | `ventH` | horas | Intervalo de ventilación |
 | `ventM` | 0–59 | Duración de la ventilación (min) |
 | `dia` | number | Día del ciclo del cultivo (derivado del RTC; `0` = sin anclar **o** RTC sin hora fiable) |
 | `semana` | number | Semana del ciclo, derivada de `dia` |
 
-`dia` y `semana` **no** se almacenan: se calculan desde el ancla `cropStart` en NVS y la fecha del RTC, así que el cultivo sigue envejeciendo aunque el equipo haya estado apagado. Devuelven `0` también si el RTC no da una hora de confianza (ver [nota sobre el RTC](FIRMWARE.md#nota-sobre-el-rtc-y-el-modo-seguro)).
+`dia` y `semana` **no** se almacenan: se calculan desde el ancla `cropStart` en NVS y la fecha del RTC, así que el cultivo sigue envejeciendo aunque el equipo haya estado apagado. Devuelven `0` también si el RTC no da una hora de confianza (ver [nota sobre el RTC](FIRMWARE.md#modo-seguro-y-recuperación)).
 
 ---
 
@@ -149,7 +149,7 @@ Alta del usuario en el primer arranque. **No** reinicia.
 - `pass`: 8–64 caracteres. Mismo charset, sin espacios.
 - Ninguno con 4 o más caracteres idénticos consecutivos.
 
-**Éxito:** guarda el usuario y **la contraseña derivada** en NVS (namespace `config`: `username`, `pwSalt`, `pwHash`), marca `hasRegisteredUser=1` (namespace `system`) y **devuelve un `token`** de sesión. La contraseña en claro nunca se persiste ni se conserva en RAM (ver [Contraseña de usuario](FIRMWARE.md#1-contraseña-de-usuario-resuelto)).
+**Éxito:** guarda el usuario y **la contraseña derivada** en NVS (namespace `config`: `username`, `pwSalt`, `pwHash`), marca `hasRegisteredUser=1` (namespace `system`) y **devuelve un `token`** de sesión. La contraseña en claro nunca se persiste ni se conserva en RAM (ver [Contraseña de usuario](FIRMWARE.md#registro-y-autenticación)).
 
 ```json
 { "status": true, "message": "Usuario registrado.", "token": "a1b2c3…" }
@@ -178,7 +178,7 @@ Login para desbloquear la edición, y puerta del factory reset.
 
 1. Si `pass == "**reset**"` → **reset de fábrica**: `hardReset()` borra **todos** los namespaces de Preferences (`system`, `plantData`, `config` y `wifi`, incluida la passphrase de la red del usuario), responde `HARD_RESET` y **el dispositivo reinicia** tras 1 s. Se evalúa **antes** de comparar credenciales, así que funciona aunque se haya olvidado la contraseña — es su razón de ser.
 
-   **Solo se acepta si la petición entró por la interfaz del AP.** Como no exige credenciales, su única barrera es la cercanía física. Hoy la comprobación es redundante —el servidor solo escucha en la IP del SoftAP, ver [Caveats de seguridad](FIRMWARE.md#caveats-de-seguridad)— y se mantiene como defensa en profundidad. Si llegara por otra interfaz se rechaza con `RESET_REQUIRES_AP` (403), comparando `server.client().localIP()` con `WiFi.softAPIP()`: la interfaz que aceptó la conexión, no un dato que el cliente pueda falsificar.
+   **Solo se acepta si la petición entró por la interfaz del AP.** Como no exige credenciales, su única barrera es la cercanía física. Hoy la comprobación es redundante —el servidor solo escucha en la IP del SoftAP, ver [Caveats de seguridad](FIRMWARE.md#protección-de-endpoints)— y se mantiene como defensa en profundidad. Si llegara por otra interfaz se rechaza con `RESET_REQUIRES_AP` (403), comparando `server.client().localIP()` con `WiFi.softAPIP()`: la interfaz que aceptó la conexión, no un dato que el cliente pueda falsificar.
 
    Para empezar una cosecha nueva sin perder la cuenta ni la red, la operación correcta es [`POST /newcrop`](#post-newcrop).
 2. **Bloqueo por intentos fallidos.** Si hay una ventana de bloqueo activa se responde `TOO_MANY_ATTEMPTS` (**429**) y se corta ahí. Se evalúa **después** del reset y **antes** de derivar el hash, y ese orden es deliberado:
@@ -223,7 +223,7 @@ devuelven el `INVALID_*_FORMAT` correspondiente.
 | `ledRojo` | 0–100 | Espectro rojo (%) |
 | `lampara` | 0 / 1 | Lámpara ON/OFF (**estricto**: cualquier otro valor → `INVALID_LAMP_VALUE`) |
 | `irrH` | `validFrequencies` | Intervalo en horas |
-| `irrM` | 0–59 | Duración en minutos. **Debe ser ≥ 1 si `irrH > 0`** (ver [nota de duración](FIRMWARE.md#nota-sobre-frecuencia-y-duración)) |
+| `irrM` | 0–59 | Duración en minutos. **Debe ser ≥ 1 si `irrH > 0`** (ver [nota de duración](FIRMWARE.md#frecuencias-y-duraciones)) |
 | `ventH` | `validFrequencies` | Intervalo en horas |
 | `ventM` | 0–59 | Duración en minutos. **Debe ser ≥ 1 si `ventH > 0`** |
 

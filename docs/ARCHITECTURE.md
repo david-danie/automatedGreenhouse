@@ -32,15 +32,15 @@ Las decisiones más relevantes, cada una con enlace a su detalle:
 
 | Reto | Solución | Detalle |
 |------|----------|---------|
-| Que el riego sobreviva cortes de luz | Scheduling **stateless**: el encendido se recalcula desde un contador continuo de horas derivado del RTC (`epochHours % intervalo`); cubre riego sub-diario y espaciado de varios días sin un contador que se pierda al apagar. | [Frecuencias](FIRMWARE.md#frecuencias-de-riegoventilación-irrh--venth) |
-| Edad del cultivo correcta tras estar apagado | `día`/`semana` se **derivan del calendario real** (ancla `cropStart` en NVS), no de un contador; el cultivo "sigue envejeciendo" sin desgastar flash cada noche. | [Edad del cultivo](FIRMWARE.md#edad-del-cultivo-dia--semana) |
-| Conectar a Wi-Fi sin congelar el portal | Conexión STA **no bloqueante** + **polling** desde el front: el `POST` arranca el intento y responde al instante; el cliente confirma vía `/getparams`. | [Conexión no bloqueante](FIRMWARE.md#conexión-no-bloqueante--polling) |
-| No guardar una contraseña Wi-Fi que no sirve | **Persistencia diferida**: las credenciales se escriben en NVS *solo* al llegar a `WL_CONNECTED`. | [Persistencia diferida](FIRMWARE.md#persistencia-diferida-solo-si-conecta) |
-| Autenticación sin reenviar credenciales | **Token de sesión** de 128 bits (`esp_random()`), TTL fijo en RAM (muere con el reboot, expiración por `millis()` a prueba de wrap-around). AP cifrado con WPA2-PSK. | [Sesión con token](FIRMWARE.md#sesión-persistente-con-token-implementada) |
+| Que el riego sobreviva cortes de luz | Scheduling **stateless**: el encendido se recalcula desde un contador continuo de horas derivado del RTC (`epochHours % intervalo`); cubre riego sub-diario y espaciado de varios días sin un contador que se pierda al apagar. | [Frecuencias](FIRMWARE.md#frecuencias-y-duraciones) |
+| Edad del cultivo correcta tras estar apagado | `día`/`semana` se **derivan del calendario real** (ancla `cropStart` en NVS), no de un contador; el cultivo "sigue envejeciendo" sin desgastar flash cada noche. | [Edad del cultivo](FIRMWARE.md#edad-del-cultivo) |
+| Conectar a Wi-Fi sin congelar el portal | Conexión STA **no bloqueante** + **polling** desde el front: el `POST` arranca el intento y responde al instante; el cliente confirma vía `/getparams`. | [Conexión no bloqueante](FIRMWARE.md#conexión-no-bloqueante) |
+| No guardar una contraseña Wi-Fi que no sirve | **Persistencia diferida**: las credenciales se escriben en NVS *solo* al llegar a `WL_CONNECTED`. | [Persistencia diferida](FIRMWARE.md#persistencia-de-credenciales) |
+| Autenticación sin reenviar credenciales | **Token de sesión** de 128 bits (`esp_random()`), TTL fijo en RAM (muere con el reboot, expiración por `millis()` a prueba de wrap-around). AP cifrado con WPA2-PSK. | [Sesión con token](FIRMWARE.md#sesiones-y-tokens) |
 | Validación idéntica en navegador y dispositivo | Reglas replicadas bit a bit front↔firmware, contando por **carácter UTF-8** (no bytes), para que acentos y ñ no descuadren los límites entre JS y C++. | [Reglas de validación](#reglas-de-validación-deben-coincidir-front--firmware) |
 | Servir el portal sin agotar el heap | `send_P` entrega el portal (~16 KB gzip) directo desde flash; evita el pico de un `String` temporal que podía fallar en AP+STA. | [gzip](#servir-el-html-comprimido-gzip) |
 | Menos flash y carga más rápida | El HTML fuente se regenera sin comentarios y **comprimido con gzip** al artefacto del ESP32 (de ~93 KB a ~16 KB, −83 %); `handleRoot` lo sirve con `Content-Encoding: gzip`. | [gzip](#servir-el-html-comprimido-gzip) |
-| Seguridad del portal | Contraseña con **PBKDF2-HMAC-SHA256**, reset de fábrica restringido a la interfaz del AP y **límite de intentos** de login. | [Huecos de seguridad](FIRMWARE.md#huecos-de-seguridad-identificados-y-su-resolución) |
+| Seguridad del portal | Contraseña con **PBKDF2-HMAC-SHA256**, reset de fábrica restringido a la interfaz del AP y **límite de intentos** de login. | [Huecos de seguridad](FIRMWARE.md#7-web-services-and-authentication) |
 
 > Para el estado de cada capacidad (qué está verificado, en curso o planeado) ver
 > [ROADMAP.md § Estado actual](ROADMAP.md#estado-actual).
@@ -310,6 +310,10 @@ guardado y OTA. La pista de desarrollo (cuando exista) tiene su propio
 regenera a `mainForm.h`.** La fuente de verdad es `mainForm.html` (sin mock); editar
 `MOCK.params` en el generador cambia el escenario (p. ej. `hasRegisteredUser:false`
 → arranca en `welcome`).
+
+### Jerarquía de iluminación
+
+El hardware principal contempla **una sola lámpara con control ON/OFF**, lo que permite usar lámparas de cultivo comerciales. Los canales PWM azul y rojo son un extra para el cultivador avanzado, no el control primario. La vista `edit` lo refleja: la **Lámpara** va destacada al frente y **Azul/Rojo** viven en un bloque colapsable **"Espectros avanzados (opcional)"**, ambos dentro de un mismo recuadro (la sección *Iluminación*). La jerarquía la da la tipografía (tamaño, peso y color), no recuadros distintos por bloque. El colapsable se auto-expande si el cultivo ya tiene azul o rojo > 0. Es solo presentación: los campos `ledAzul` y `ledRojo` (sliders 0–100) y `lampara` (toggle 0/1) conservan su contrato con el firmware.
 
 ---
 
