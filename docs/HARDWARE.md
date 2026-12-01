@@ -4,7 +4,125 @@ Tarjeta de control, mapa de pines, periféricos y instalación eléctrica.
 
 El controlador es un **ESP32-C3** (RISC-V, 1 núcleo @160 MHz) con Wi-Fi nativo, que sirve el portal captivo desde su propia flash. Hoy se usa una tarjeta **ESP32-C3 Super Mini**; más adelante se migrará al módulo **WROOM**. En la etapa de potencia, un MOSFET conmuta la bobina en CD de cada contactor, y los contactos del contactor conmutan la carga en CA.
 
+## 1. Overview
+
+### Responsabilidad y alcance
+
+### Características principales
+
+### Relación con firmware y arquitectura
+
+## 2. Hardware architecture
+
+### Diagrama general del hardware
+
+### Organización por bloques funcionales
+
+### Flujo de alimentación y señales
+
+## 3. Main controller
+
+### ESP32-C3
+
+### Asignación de GPIO
+
+### Consideraciones eléctricas y de configuración
+
+## 4. Power supply
+
+### Entrada de alimentación
+
+### Regulación de voltaje
+
+### Distribución de alimentación
+
+### Consumo y capacidad de corriente
+
+### Protecciones
+
+## 5. Actuator interfaces
+
+### Iluminación principal
+
+### Canales PWM azul y rojo
+
+### Control de bomba de agua
+
+### Control de ventilación
+
+### Buzzer
+
+### Etapas de potencia y aislamiento
+
+## 6. Timekeeping
+
+### RTC DS3231
+
+### Comunicación I²C
+
+### Alimentación de respaldo
+
+### Precisión y consideraciones
+
+## 7. PCB design
+
+### Diseño esquemático
+
+### Diseño de PCB
+
+### Distribución de componentes
+
+### Consideraciones de fabricación
+
+## 8. Electrical connections
+
+### Conectores
+
+### Diagramas de conexión
+
+### Interfaces externas
+
+### Ejemplos de instalación
+
+## 9. Electrical safety
+
+### Separación de baja y alta tensión
+
+### Protección de cargas inductivas
+
+### Consideraciones de instalación
+
+### Limitaciones de diseño
+
+## 10. Bill of materials (BOM)
+
+### Lista de componentes
+
+### Características y especificaciones
+
+### Alternativas compatibles
+
+## 11. Assembly and validation
+
+### Ensamblaje
+
+### Verificaciones eléctricas
+
+### Pruebas de funcionamiento
+
+### Diagnóstico de fallas
+
+## 12. Hardware revisions
+
+### Revisiones de PCB
+
+### Cambios de componentes
+
+### Historial de modificaciones
+
 ---
+
+<!-- Contenido previo del documento, pendiente de redistribuir en las secciones 1-12. Se elimina al terminar. -->
 
 ## Contenido
 
