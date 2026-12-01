@@ -26,7 +26,7 @@
 
 ## Por tarea
 
-**Quiero flashear el dispositivo y usarlo** → [FIRMWARE.md § Compilar y flashear](FIRMWARE.md#compilar-y-flashear), luego [HARDWARE.md](HARDWARE.md) para el conexionado.
+**Quiero flashear el dispositivo y usarlo** → [FIRMWARE.md § Compilación y flasheo](FIRMWARE.md#compilación-y-flasheo), luego [HARDWARE.md](HARDWARE.md) para el conexionado.
 
 **Quiero modificar el firmware** → [FIRMWARE.md](FIRMWARE.md) describe su comportamiento y [HARDWARE.md](HARDWARE.md) los pines y periféricos.
 
@@ -61,8 +61,8 @@
 | Firmware ESP32-C3 | Funcional: portal captivo, scheduling, RTC con modo seguro, sesión, Wi-Fi AP+STA con escaneo asíncrono |
 | Portal web embebido | Funcional: dashboard, edición en vivo, configuración de red |
 | Hardware | Prototipo; PCB de la versión ESP32 en [`ESP32_Board/`](../ESP32_Board) (KiCad) |
-| Seguridad del portal | Los tres huecos resueltos: contraseña con PBKDF2, reset restringido al AP y límite de intentos de login — [FIRMWARE.md](FIRMWARE.md#huecos-de-seguridad-identificados-y-su-resolución) |
-| OTA local | Implementada: endpoint `POST /otaupdate` (firmware, librería `Update`) + `partitions.csv` de doble slot + cliente en **ambos portales** (V1 y V2). Falta probar el flujo completo en hardware — [FIRMWARE.md](FIRMWARE.md#ota-local-subir-el-bin-desde-el-teléfono) |
+| Seguridad del portal | Los tres huecos resueltos: contraseña con PBKDF2, reset restringido al AP y límite de intentos de login — [FIRMWARE.md](FIRMWARE.md#7-web-services-and-authentication) |
+| OTA local | Implementada: endpoint `POST /otaupdate` (firmware, librería `Update`) + `partitions.csv` de doble slot + cliente en **ambos portales** (V1 y V2). Falta probar el flujo completo en hardware — [FIRMWARE.md](FIRMWARE.md#ota-local) |
 | Portal gzip | Implementado: `gen_mainform.py` comprime el HTML (~93 KB → ~16 KB) y `handleRoot` lo sirve con `Content-Encoding: gzip`. Falta probar en hardware — [ARCHITECTURE.md](ARCHITECTURE.md#servir-el-html-comprimido-gzip) |
 | Backend | Auth + provisión + config/telemetría + lecturas app-facing **implementados y verificados** end-to-end; faltan OTA/admin y MQTT — [BACKEND.md](BACKEND.md) / [API-backend.md](API-backend.md) |
 | OTA segura | No iniciada; estrategia analizada en [FIRMWARE.md](FIRMWARE.md) |
