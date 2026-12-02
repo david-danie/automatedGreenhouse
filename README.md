@@ -256,7 +256,7 @@ Toda la documentación técnica vive en **[`docs/`](docs/README.md)**:
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — diseño técnico y **decisiones de ingeniería**: trade-offs, máquina de estados del portal, convención de regeneración del portal.
 - **[docs/FIRMWARE.md](docs/FIRMWARE.md)** — comportamiento del firmware: arranque y red, scheduling, RTC, sesión, Wi-Fi del usuario, OTA y diferencias entre las versiones Arduino-ESP32 y ESP-IDF.
 - **[docs/API-device.md](docs/API-device.md)** — referencia completa de la API HTTP: rutas, payloads, validaciones, errores y ejemplos con `curl`.
-- **[docs/HARDWARE.md](docs/HARDWARE.md)** — mapa de pines, PWM, RTC, etapa de potencia, conectividad e instalación eléctrica.
+- **[docs/HARDWARE.md](docs/HARDWARE.md)** — arquitectura de la tarjeta: pines, alimentación, interfaces de actuadores, RTC, conexiones, seguridad eléctrica y lista de materiales.
 - **[docs/BACKEND.md](docs/BACKEND.md)** — diseño del backend (FastAPI + Postgres/Timescale + MQTT + S3): modelo de datos y contratos de API.
 - **[docs/ROADMAP.md](docs/ROADMAP.md)** — **estado del proyecto** (qué funciona hoy) y plan de migración del firmware a ESP-IDF por fases.
 - **[pythonServer/README.md](pythonServer/README.md)** — cómo levantar el backend local.

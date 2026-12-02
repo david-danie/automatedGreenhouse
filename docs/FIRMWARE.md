@@ -63,10 +63,10 @@ Con un solo task tocando `_currentTime` y `_systemStatus`, no hay carreras y no 
 ### Gestión de estados y actuadores
 
 - `_systemStatus[]` es la fuente de verdad de la configuración y de los flags. Se indexa con el enum `SystemStatus` y mide 13 bytes, dimensionado por el centinela `systemStatusCount`.
-- Los actuadores son cuatro salidas digitales ON/OFF (lámpara, bomba, ventilador y buzzer) y dos canales PWM (azul y rojo). La polaridad de las salidas digitales es activa en bajo y está centralizada en `deviceOn`/`deviceOff`; el detalle eléctrico está en [`HARDWARE.md`](HARDWARE.md#polaridad-de-las-salidas-onoff-activa-en-bajo).
+- Los actuadores son cuatro salidas digitales ON/OFF (lámpara, bomba, ventilador y buzzer) y dos canales PWM (azul y rojo). La polaridad de las salidas digitales es activa en bajo y está centralizada en `deviceOn`/`deviceOff`; el detalle eléctrico está en [`HARDWARE.md`](HARDWARE.md#asignación-de-gpio).
 - `turnOnDevices()` reevalúa todos los actuadores desde el estado en RAM y la hora, sin guardar estado propio.
 - Al arrancar, `allDevicesOff()` apaga todo antes de leer cualquier configuración.
-- El buzzer usa una máquina de estados no bloqueante (`buzzerBeep` / `buzzerUpdate`). Los patrones están en [`HARDWARE.md`](HARDWARE.md#vocabulario-de-pitidos).
+- El buzzer usa una máquina de estados no bloqueante (`buzzerBeep` / `buzzerUpdate`). Los patrones están en [`HARDWARE.md`](HARDWARE.md#buzzer).
 
 ## 3. System initialization and network
 
@@ -188,7 +188,7 @@ La frecuencia es el **intervalo en horas** entre activaciones, no "veces por dí
 
 ### RTC DS3231
 
-El scheduling depende por completo del DS3231, que va por I²C en la dirección `0x68` (GPIO 8 para SDA y 9 para SCL). El `loop()` lo lee una vez por segundo y es el único punto de I²C periódico, para no compartir el bus `Wire` con otras tareas. Los detalles de conexión están en [`HARDWARE.md`](HARDWARE.md#temporización-con-rtc).
+El scheduling depende por completo del DS3231, que va por I²C en la dirección `0x68` (GPIO 8 para SDA y 9 para SCL). El `loop()` lo lee una vez por segundo y es el único punto de I²C periódico, para no compartir el bus `Wire` con otras tareas. Los detalles de conexión están en [`HARDWARE.md`](HARDWARE.md#6-timekeeping).
 
 ### Sincronización de hora
 
