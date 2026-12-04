@@ -745,19 +745,6 @@
             gap: 6px;
         }
 
-        /* Avisos discretos del dashboard (solo lectura / cultivo sin configurar). */
-        .dash-auth-hint,
-        #dashHint {
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--text-dim, #5c6f5a);
-            background: var(--surface-2, #f4f8f2);
-            border: 1px solid var(--border, #d3e2cf);
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-        }
-
         /* Navegación por íconos: fila de accesos SIN recuadro. Cada botón es solo
            el ícono + su etiqueta, sin borde ni fondo; el hover/focus colorea. */
         .dash-nav {
@@ -1155,21 +1142,6 @@
 
         <!-- =========================== DASHBOARD =========================== -->
         <section id="view-dashboard" class="view" hidden>
-            <!-- Aviso discreto: el dashboard es de solo lectura y no exige
-                 sesión; este banner recuerda que para EDITAR hay que iniciar
-                 sesión. Solo se muestra cuando NO hay sesión vigente. -->
-            <p id="dashAuthHint" class="dash-auth-hint" hidden>
-                Estás viendo tu cultivo en modo lectura. Para cambiar algo,
-                inicia sesión al entrar a «Editar parámetros».
-            </p>
-
-            <!-- Línea de contexto para el recién llegado: solo aparece si el
-                 cultivo aún no se ha configurado (día 0 = sin anclar). -->
-            <p id="dashHint" hidden>
-                Aún no has configurado tu cultivo. Entra a «Editar parámetros» para
-                definir la luz, el riego y la ventilación.
-            </p>
-
             <div class="dash-section" id="dashHero">
                 <div class="dash-hero-top">
                     <span class="dash-plant" id="dashPlanta">—</span>
@@ -1800,11 +1772,17 @@
             const horaOk = p.rtcValid !== false;
 
             $("dashPlanta").textContent = p.planta || "Sin nombre";
-            // Tres estados: Inactivo (apagado por el usuario), En espera (habilitado
-            // pero sin hora, no acciona) y Activo. "is-off" marca "no está actuando"
-            // (aplica a Inactivo y En espera) para atenuar el badge.
-            $("dashStatus").textContent = !activo ? "Inactivo" : (horaOk ? "Activo" : "En espera");
-            $("dashStatus").classList.toggle("is-off", !activo || !horaOk);
+            // Cuatro estados, por prioridad: Sin configurar (aún no hay nombre de
+            // planta: equipo nuevo o tras reiniciar parámetros; siempre está apagado),
+            // Inactivo (apagado por el usuario), En espera (habilitado pero sin hora,
+            // no acciona) y Activo. "is-off" marca "no está actuando" (todos menos
+            // Activo) para atenuar el badge. Se usa el nombre y no `dia`, porque el
+            // firmware también manda dia = 0 cuando el RTC no da hora fiable.
+            const sinConfigurar = !p.planta;
+            $("dashStatus").textContent = sinConfigurar
+                ? "Sin configurar"
+                : (!activo ? "Inactivo" : (horaOk ? "Activo" : "En espera"));
+            $("dashStatus").classList.toggle("is-off", sinConfigurar || !activo || !horaOk);
             // Sin hora fiable la edad del cultivo no es calculable: el firmware manda
             // 0 y pintar "0" afirmaría algo falso.
             // "Día" es el día DENTRO de la semana (1–7), derivado del día TOTAL que
@@ -1831,17 +1809,6 @@
             $("dashLamp").textContent = Number(p.lampara) > 0 ? "Encendida" : "Apagada";
             $("dashRiego").innerHTML = fraseFrecuencia(p.irrH, p.irrM);
             $("dashVent").innerHTML = fraseFrecuencia(p.ventH, p.ventM);
-
-            // Ayuda contextual solo para el cultivo sin configurar (día 0 = sin
-            // anclar). Desaparece en cuanto hay configuración, para no estorbar
-            // al usuario habitual.
-            $("dashHint").hidden = !(Number(p.dia) === 0);
-
-            // Banner de solo lectura: se muestra únicamente cuando NO hay sesión
-            // vigente (sin token guardado o sessionValid=false). Si ya estás
-            // autenticado, editar no pedirá login, así que el aviso sobra.
-            const conSesion = !!getToken() && p.sessionValid === true;
-            $("dashAuthHint").hidden = conSesion;
 
             const conectado = p.wifiConnected === true;
             $("wifiState").textContent = conectado
