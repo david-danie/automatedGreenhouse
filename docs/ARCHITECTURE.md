@@ -264,9 +264,11 @@ genera nada de él). La próxima ronda de rediseño, cuando exista, vivirá en
   > `[hidden] { display: none !important; }`. Si una regla de `.view` ganara especificidad
   > sobre el atributo, **las ocho pantallas se verían a la vez**. Ninguna regla de `.view`
   > debe tocar `display`.
-- **Banner de solo lectura** (`#dashAuthHint`): el dashboard no exige sesión (leer es
-  libre); el banner recuerda que para *editar* hay que iniciar sesión. Solo se
-  muestra cuando no hay sesión vigente (`getToken() && sessionValid`).
+- **Chip de estado** (`#dashStatus`): un solo chip con cuatro estados, por prioridad:
+  *Sin configurar* (nombre de planta vacío: equipo nuevo o tras reiniciar parámetros),
+  *Inactivo* (apagado por el usuario), *En espera* (habilitado pero sin hora fiable en
+  el RTC) y *Activo*. El dashboard no exige sesión (leer es libre) y no muestra avisos de
+  texto: el botón «Editar» lleva al login cuando hace falta.
 - **Modelo de notificaciones (tres canales, por tipo de mensaje):**
   - **Confirmaciones → toast efímero** (`mostrarToast`, flota abajo y se desvanece).
   - **Errores/atención → banner persistente** (`showMsg`/`clearMsg`, `#msg` in-flow con
