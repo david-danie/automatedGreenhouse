@@ -258,7 +258,8 @@ Al cambiar de máquina: git pull antes de empezar, git push al terminar.
       GPIO 8/9 y el PWM rojo en GPIO 2:
         - GPIO 9 (SCL): en bajo durante el reset el chip entra al bootloader serie
           y NO arranca la aplicación. Confirmar que nada del bus lo fuerce a bajo
-          y si el módulo DS3231 trae pull-ups de I2C (ayudan a mantenerlo en alto).
+          y que los pull-ups de 10k del bus I2C (el DS3231 va en la tarjeta como IC
+          de 8 pines, no como módulo) lo mantengan en alto.
         - GPIO 8 (SDA): se ignora en arranque normal; GPIO 8 = 0 junto con
           GPIO 9 = 0 es una combinación inválida.
         - GPIO 2 (PWM rojo): con el pull-down de 100k del gate el arranque debe ser
@@ -270,7 +271,7 @@ Al cambiar de máquina: git pull antes de empezar, git push al terminar.
       sumidero, +3.3 V -> 680 ohm -> LED -> GPIO): el LED indicador enciende con el
       GPIO en bajo. El LADO DE POTENCIA y el buzzer AÚN NO están montados. Falta:
         - Lado de potencia (fototransistor como seguidor de emisor -> 10k -> gate,
-          100k a GND_potencia, Zener 10 V BZX84C10, AO3400A): al montarlo, medir Vgs
+          100k a GND_potencia, Zener 10 V MM3Z10VT1G, AO3400A): al montarlo, medir Vgs
           con la bobina elegida (5 V: ~4.4 V; 12/24 V: ~10 V, NUNCA > 12 V) y que la
           bobina se energice con el GPIO en bajo.
         - Buzzer TMB12A05 con dos AO3400A (ver docs/HARDWARE.md): callado en reposo y
@@ -366,6 +367,31 @@ Al cambiar de máquina: git pull antes de empezar, git push al terminar.
       de documentación).
 
 ---- TAREA DE CÓDIGO (hacer en MAC) ---------------------------------------
+  [ ] ROLLBACK DE OTA en Arduino (rama main). Implementar en sesiones posteriores.
+      Hoy NO hay rollback: Update.end(true) valida que el .bin sea una imagen ESP32
+      estructuralmente válida, pero no que arranque; el firmware reinicia a la
+      imagen nueva sin marcarla como válida, así que una imagen que no arranca deja
+      el equipo inservible (hay que reflashear por USB). partitions.csv ya tiene los
+      dos slots (ota_0/ota_1 + otadata), que es el prerrequisito, pero su comentario
+      afirma que el rollback ya funciona ("si la imagen nueva no arranca, se vuelve
+      a la anterior"): eso no es cierto en Arduino. Corregir el comentario o
+      implementar el rollback.
+      Por hacer:
+        - Verificar si el bootloader/librerías precompilados del core Arduino-ESP32
+          traen el rollback habilitado (CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE). Si
+          no, es incómodo en Arduino puro (ver docs/FIRMWARE.md § Limitaciones y
+          rollback).
+        - Marcar la app como válida tras un arranque sano:
+          esp_ota_mark_app_valid_cancel_rollback().
+        - Alternativa barata, sin rollback: el cliente envía el SHA/MD5 y el
+          firmware lo fija con Update.setMD5() (Update.end() falla si no coincide).
+        - Probar con una imagen que no arranque (p. ej. con un fallo en setup()) y
+          confirmar que vuelve a la anterior.
+        - El firmware IDF ya lo tiene escrito (sin probar): en el monitor sale
+          "Imagen '...' confirmada como válida (rollback cancelado)".
+        - Al terminar, actualizar docs/FIRMWARE.md (§ Limitaciones y rollback y
+          § Diferencias entre implementaciones, que hoy lo marca como pendiente en
+          Arduino) y el comentario de partitions.csv.
   [ ] Días/semanas del cultivo en el SERIAL: hoy el dashboard los calcula en el
       navegador a partir del "dia" total que manda el firmware
       (semana = (dia-1)/7+1 ; dia-en-semana = (dia-1)%7+1). printSystemData() debe
