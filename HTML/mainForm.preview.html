@@ -2227,10 +2227,19 @@
         /* =====================================================================
            Wi-Fi: escaneo, conexión y confirmación por polling
            ===================================================================== */
+        // Identifica la búsqueda vigente. Si se lanza otra mientras una sigue consultando
+        // (p. ej. al reabrir la vista o pulsar "buscar de nuevo"), la anterior descarta su
+        // resultado: de lo contrario ambas agregarían su lista al <select> y saldrían
+        // más de 5 redes, repetidas.
+        let escaneoVigente = 0;
+
         async function escanearRedes() {
+            const mio = ++escaneoVigente;
+            const esVigente = () => mio === escaneoVigente;
             const sel = $("ssid");
             sel.innerHTML = "";
             $("wifiScanning").hidden = false;
+            $("btnWifiRescan").disabled = true;
             try {
                 // El escaneo del firmware es ASÍNCRONO: la primera petición lo arranca y
                 // responde scanning=true al instante (antes bloqueaba ~2 s y congelaba
@@ -2241,6 +2250,7 @@
                 for (let intento = 0; intento < MAX_INTENTOS; intento++) {
                     const res = await fetch(WIFI_SCAN_ENDPOINT, { headers: { "Accept": "application/json" } });
                     json = await res.json();
+                    if (!esVigente()) return;   // otra búsqueda más reciente tomó el relevo
                     if (!json || json.scanning !== true) break;
                     await new Promise((r) => setTimeout(r, INTERVALO_MS));
                 }
@@ -2256,6 +2266,7 @@
                 // Se llena el <select> con las redes escaneadas: texto = SSID +
                 // candado (🔒 protegida / 🔓 abierta), sin barras de señal. El estado
                 // "secure" se guarda en dataset para ajustar la contraseña al elegir.
+                sel.innerHTML = "";   // justo antes de llenar: nunca se acumulan listas
                 for (const red of redes) {
                     const opt = document.createElement("option");
                     opt.value = red.ssid;
@@ -2265,9 +2276,12 @@
                 }
                 ajustarPassPorRed();   // sincroniza la contraseña con la 1ª red
             } catch (e) {
-                showMsg(false, "No se pudo escanear. Intenta de nuevo.");
+                if (esVigente()) showMsg(false, "No se pudo escanear. Intenta de nuevo.");
             } finally {
-                $("wifiScanning").hidden = true;
+                if (esVigente()) {
+                    $("wifiScanning").hidden = true;
+                    $("btnWifiRescan").disabled = false;
+                }
             }
         }
 
