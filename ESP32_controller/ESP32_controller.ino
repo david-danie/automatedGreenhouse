@@ -108,17 +108,6 @@ void setup() {
   server.onNotFound(handleNotFound);
   server.begin();
 
-  // Lectura puntual del RTC para que el pitido de arranque refleje el estado real
-  // del reloj. (El punto de I²C PERIÓDICO sigue siendo el loop; esto es una sola
-  // lectura de inicialización.)
-  planta.getCurrentTime();
-
-  // Sistema listo: 1 pitido de confirmación de arranque (y prueba del buzzer en
-  // cada encendido). No bloqueante: lo reproduce buzzerUpdate() desde loop().
-  // Si el RTC NO dio hora fiable, suena en cambio el patrón de advertencia
-  // (buzzerBeepsRtcFail): el equipo no accionará nada hasta sincronizar la hora.
-  planta.buzzerBeep(planta.isRtcValid() ? buzzerBeepsBoot : buzzerBeepsRtcFail);
-
 }
 
 void loop() {
@@ -240,17 +229,10 @@ void handleAuthUserCredentials() {
   server.send(response.code, response.contentType, response.body);
   if (status == HARD_RESET) {
       Serial.println("[System] Hard reset");
-      // Reset de fábrica: 1 pitido largo SÍNCRONO (como OTA OK), porque el equipo
-      // reinicia de inmediato y el reproductor del loop no alcanzaría a sonar.
-      digitalWrite(buzzerPin, deviceOn);
-      delay(600);
-      digitalWrite(buzzerPin, deviceOff);
-      vTaskDelay(pdMS_TO_TICKS(400));
+      // Reset de fábrica: el equipo reinicia de inmediato, sin aviso sonoro. La pausa
+      // da margen a que la respuesta HTTP llegue al cliente antes del reinicio.
+      vTaskDelay(pdMS_TO_TICKS(1000));
       ESP.restart();
-  } else if (status == MISMATCH_CREDENTIALS || status == TOO_MANY_ATTEMPTS) {
-      // Login fallido o bloqueado: patrón de error no bloqueante, distinto de la
-      // confirmación, para que un error no se confunda con un éxito.
-      planta.buzzerBeep(buzzerBeepsError);
   }
 }
 
@@ -266,9 +248,9 @@ void handleNewParameters() {
 
   server.send(response.code, response.contentType, response.body);
 
-  // Confirmación sonora de "parámetros aplicados": 3 pitidos no bloqueantes.
-  // Se dispara tras responder, solo si la validación fue correcta.
-  if (status == STATUS_OK) planta.buzzerBeep(buzzerBeepsParams);
+  // Aviso sonoro del resultado, tras responder: éxito (1 largo) si los parámetros se
+  // aplicaron; falla (3 cortos) con cualquier otro estado, incluida la sesión expirada.
+  planta.buzzerBeep(status == STATUS_OK ? buzzerOk : buzzerFail);
 
 }
 
@@ -399,35 +381,27 @@ void handleOtaUpdate() {
   // Respuesta final: corre cuando la subida terminó (o falló en autorización).
   Serial.println("*****  /otaupdate  *****");
 
-  // Pitido SÍNCRONO a propósito en este handler: el camino de éxito reinicia el
-  // equipo de inmediato (el reproductor no bloqueante del loop no alcanzaría a
-  // sonar), y los de error son excepcionales y breves. Fuera de /otaupdate el
-  // buzzer siempre es no bloqueante (buzzerBeep/buzzerUpdate).
-  auto beepSync = [](uint16_t onMs, uint8_t times) {
-    for (uint8_t i = 0; i < times; i++) {
-      digitalWrite(buzzerPin, deviceOn);
-      delay(onMs);
-      digitalWrite(buzzerPin, deviceOff);
-      if (i + 1 < times) delay(150);
-    }
-  };
-
+  // Avisos sonoros SÍNCRONOS a propósito en este handler: el camino de éxito reinicia
+  // el equipo de inmediato (el reproductor no bloqueante del loop no alcanzaría a
+  // sonar) y los de error son excepcionales y breves. Fuera de /otaupdate el buzzer
+  // es no bloqueante. En los errores se responde primero y se pita después, para que
+  // el portal reciba el mensaje sin esperar al pitido.
   if (otaHttpError == 401) {
-    beepSync(150, 2);  // error de autorización
     server.send(401, "application/json",
                 "{\"status\":false,\"message\":\"Tu sesión expiró. Inicia sesión y reintenta.\"}");
+    planta.buzzerBeepSync(buzzerFail);  // error de autorización
     return;
   }
   if (otaHttpError == 403) {
-    beepSync(150, 2);  // error de autorización
     server.send(403, "application/json",
                 "{\"status\":false,\"message\":\"La actualización solo se permite desde la red del equipo (AP).\"}");
+    planta.buzzerBeepSync(buzzerFail);  // error de autorización
     return;
   }
   if (otaHttpError != 0 || !Update.isFinished()) {
-    beepSync(150, 2);  // fallo de instalación
     server.send(500, "application/json",
                 "{\"status\":false,\"message\":\"No se pudo instalar el firmware. El equipo conserva el anterior.\"}");
+    planta.buzzerBeepSync(buzzerFail);  // fallo de instalación
     return;
   }
 
@@ -436,7 +410,7 @@ void handleOtaUpdate() {
   server.send(200, "application/json",
               "{\"status\":true,\"message\":\"Firmware instalado. El equipo se reinicia.\"}");
   Serial.println("[OTA] Reiniciando al firmware nuevo…");
-  beepSync(600, 1);                      // 1 pitido largo = OTA OK, antes del reboot
+  planta.buzzerBeepSync(buzzerOk);       // 1 pitido largo = OTA OK, antes del reboot
   vTaskDelay(pdMS_TO_TICKS(400));        // completa ~1 s de margen tras responder
   ESP.restart();
 }

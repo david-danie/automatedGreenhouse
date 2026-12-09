@@ -66,7 +66,7 @@ Con un solo task tocando `_currentTime` y `_systemStatus`, no hay carreras y no 
 - Los actuadores son cuatro salidas digitales ON/OFF (lámpara, bomba, ventilador y buzzer) y dos canales PWM (azul y rojo). La polaridad de las salidas digitales es activa en bajo y está centralizada en `deviceOn`/`deviceOff`; el detalle eléctrico está en [`HARDWARE.md`](HARDWARE.md#asignación-de-gpio).
 - `turnOnDevices()` reevalúa todos los actuadores desde el estado en RAM y la hora, sin guardar estado propio.
 - Al arrancar, `allDevicesOff()` apaga todo antes de leer cualquier configuración.
-- El buzzer usa una máquina de estados no bloqueante (`buzzerBeep` / `buzzerUpdate`). Los patrones están en [`HARDWARE.md`](HARDWARE.md#buzzer).
+- El buzzer usa una máquina de estados no bloqueante (`buzzerBeep` / `buzzerUpdate`) con dos patrones, éxito y falla. Están en [`HARDWARE.md`](HARDWARE.md#buzzer).
 
 ## 3. System initialization and network
 
@@ -81,7 +81,6 @@ Con un solo task tocando `_currentTime` y `_systemStatus`, no hay carreras y no 
 5. Si hay credenciales Wi-Fi guardadas, inicia la conexión STA.
 6. Inicia el DNS captivo.
 7. Registra las rutas y arranca el servidor.
-8. Lee el RTC una vez y emite el pitido de arranque. Es uno corto si la hora es fiable y cuatro si no lo es.
 
 ### Inicialización de periféricos
 
