@@ -366,6 +366,71 @@ Al cambiar de máquina: git pull antes de empezar, git push al terminar.
       (irrM / ventM). Decidir si subirlo (cambio de firmware y portal, no solo
       de documentación).
 
+---- HUECOS DE DOCUMENTACIÓN (docs/) ---------------------------------------
+ Primero se cierran estos huecos; después se condensa el texto que ya existe
+ (sin agregar texto nuevo antes). Los números de sección son los de cada doc.
+
+ Información que solo yo puedo dar (docs/HARDWARE.md):
+  [ ] Conector de entrada y demás conectores (§4 Entrada de alimentación, §8).
+  [ ] Consumo del ESP32-C3 y de la tarjeta completa (§4).
+  [ ] Protección de la entrada: fusible y polaridad inversa (§4).
+  [ ] Precisión del RTC y vida esperada de la pila (§6).
+  [ ] Diseño de PCB, distribución de componentes y archivos de fabricación
+      (§7). ESP32_Board/ no corresponde al diseño actual: su esquemático es de
+      una versión con ESP32-S3 y el .kicad_pcb está vacío.
+  [ ] Ensamblaje (§11).
+  [ ] BOM: cantidades, referencias LCSC y otras alternativas validadas (§10).
+  [ ] Revisiones de PCB y fechas/versiones de los cambios (§12).
+  [ ] Confirmar el AMS1117: se supone alimentado desde 5 V (lo inferí del doc).
+  [ ] Confirmar la orientación de D7 en la imagen del buzzer (cátodo a +5 V).
+  (La bobina del contactor de 24 VCD, el tipo de arreglo LED y el MOSFET del
+   canal azul ya están en "PENDIENTE DE CERRAR", arriba.)
+
+ Decisiones abiertas:
+  [ ] RTC sin hora: distinguir "configuración pendiente" de "pila agotada" con
+      una interacción discreta en el portal (docs/FIRMWARE.md §5). Hoy el chip
+      "En espera" no distingue los dos casos.
+  [ ] Rollback de OTA en Arduino (ver la tarea de código, abajo).
+
+ Pruebas y mediciones en hardware:
+  [ ] Medir Vgs del lado de potencia con bobinas de 5, 12 y 24 V; pulso de GPIO
+      al inicio de begin(); buzzer al energizar; arranque con los pines de
+      strapping (docs/HARDWARE.md §11; ver también "POLARIDAD ACTIVA EN BAJO").
+  [ ] Medir Vds al apagar con bobina de 24 V (margen frente a los 30 V del
+      AO3400A; ver la nota de snubber/flyback).
+  [ ] Calibrar pbkdf2Iterations (20 000) cronometrando la derivación en la placa.
+  [ ] Probar OTA local y el servido gzip en hardware.
+  [ ] Compilar y probar el nuevo vocabulario del buzzer en Arduino (1 largo =
+      bien; 3 cortos = mal) guardando parámetros con y sin sesión válida.
+  [ ] ESP-IDF: igualar el vocabulario del buzzer y compilar/flashear (docs/
+      FIRMWARE.md §12; los docs ya describen el vocabulario nuevo).
+
+ Material gráfico:
+  [ ] Esquemático real del canal PWM (docs/img/pwm_led_sch.png): hoy es un
+      diagrama ASCII con un TODO en docs/HARDWARE.md §5.
+  [ ] Capturas del portal que los README enlazan y no existen en docs/img/:
+      portal-dashboard.png, portal-edit.png y portal-wifi.png.
+
+ Correcciones de exactitud:
+  [ ] README.md: la ventilación dice que la frecuencia "define cuántas horas se
+      activa el sistema" (es el intervalo en horas entre activaciones); revisar
+      también la frase equivalente de riego.
+  [ ] Comentario de partitions.csv: afirma un rollback que Arduino no tiene.
+  [ ] docs/README.md y los dos README siguen describiendo ESP32_Board/ como el
+      diseño de la tarjeta.
+  [ ] Esta misma notas.txt: las entradas "Esquemáticos reales" (ya existen
+      salida_digital y buzzer como relay_output.png y buzzer_output.png; solo
+      falta el PWM) y "README.md: la sección de Ventilación conserva la redacción
+      anterior" (ya está reescrita) están desactualizadas.
+
+ Pendientes de documentación:
+  [ ] README.en.md: traducir los cambios recientes del README en español.
+  [ ] Guía de primer arranque (prerrequisitos, qué esperar, cómo saber que
+      funciona) y advertencias de seguridad visibles desde el README: el
+      proyecto conmuta cargas de 120 VCA y la documentación pretende que otras
+      personas lo repliquen.
+  [ ] Repaso visual fino y responsive del portal (docs/ARCHITECTURE.md).
+
 ---- TAREA DE CÓDIGO (hacer en MAC) ---------------------------------------
   [ ] ROLLBACK DE OTA en Arduino (rama main). Implementar en sesiones posteriores.
       Hoy NO hay rollback: Update.end(true) valida que el .bin sea una imagen ESP32
