@@ -211,17 +211,14 @@ El GPIO 3 maneja a Q4 (inversor) a través de R16 (100 Ω), y Q4 gobierna a Q5, 
 - **Alimentación a 5 V:** a 3.3 V queda por debajo del rango publicado (4–7 V). Va sin opto porque es parte del circuito de control.
 - **Al energizar:** mientras el riel de 3.3 V no sube, el buzzer podría sonar unos milisegundos. No se ha medido.
 
-**Vocabulario de pitidos.** El sonido comunica qué pasó, no solo "algo pasó", y los patrones se eligieron para que un error no se confunda con una confirmación. Los conteos están en `Constants.h` (`buzzerBeeps*`). Las conmutaciones rutinarias de riego, luz y ventilación y el polling de Wi-Fi no suenan, y el inicio de OTA tampoco, para no interferir con la escritura del primer bloque en flash.
+**Vocabulario de pitidos.** El buzzer es activo y suena a una frecuencia fija, así que solo varían la duración, la cantidad y el ritmo. Hay dos patrones, que indican si algo salió bien o mal, definidos en `Constants.h` (`buzzerOk` y `buzzerFail`). Ningún otro evento suena: ni el arranque, ni las conmutaciones de riego, luz y ventilación, ni el Wi-Fi, el login o el reset de fábrica.
 
-| Evento | Patrón | Disparo | Bloqueante |
+| Resultado | Patrón | Evento | Bloqueante |
 |---|---|---|---|
-| Sistema listo (boot) | 1 corto | fin de `setup()` | No |
-| Arranque sin RTC fiable | 4 cortos | fin de `setup()` si `!isRtcValid()` | No |
-| Parámetros aplicados | 3 cortos (330/330) | `/newparams` → `STATUS_OK` | No |
-| Login fallido o bloqueado | 2 cortos | `MISMATCH_CREDENTIALS` / `TOO_MANY_ATTEMPTS` | No |
-| OTA correcta | 1 largo (~600 ms) | `/otaupdate` OK, antes del reinicio | Sí (reinicia) |
-| OTA fallida | 2 cortos | error 401/403/500 de `/otaupdate` | Sí (breve) |
-| Reset de fábrica | 1 largo (~600 ms) | `HARD_RESET`, antes del reinicio | Sí (reinicia) |
+| Salió bien | 1 largo (600 ms) | Parámetros aplicados (`/newparams` → `STATUS_OK`) | No |
+| Salió bien | 1 largo (600 ms) | OTA correcta (`/otaupdate`, antes del reinicio) | Sí (reinicia) |
+| Salió mal | 3 cortos (150 ms encendido, 150 ms apagado) | Parámetros rechazados (`/newparams` con cualquier otro estado, incluida la sesión expirada) | No |
+| Salió mal | 3 cortos (150 ms encendido, 150 ms apagado) | OTA fallida (errores 401, 403 y 500 de `/otaupdate`) | Sí (breve) |
 
 ### Etapas de potencia y aislamiento
 
@@ -384,12 +381,11 @@ Verificado en la placa: el lado de control de las salidas digitales (el LED indi
 
 ### Pruebas de funcionamiento
 
-No hay test runner: la validación se hace en hardware o a mano. El pitido de arranque confirma que el buzzer funciona y que el RTC dio una hora fiable (ver el vocabulario de pitidos en la sección 5). Los pasos de prueba del firmware están en [`FIRMWARE.md` § Compilación y flasheo](FIRMWARE.md#compilación-y-flasheo).
+No hay test runner: la validación se hace en hardware o a mano. Guardar parámetros desde el portal sirve para comprobar el buzzer: suena 1 pitido largo si se aplicaron y 3 cortos si se rechazaron (ver el vocabulario de pitidos en la sección 5). Los pasos de prueba del firmware están en [`FIRMWARE.md` § Compilación y flasheo](FIRMWARE.md#compilación-y-flasheo).
 
 ### Diagnóstico de fallas
 
 - **El equipo "no hace nada":** la causa más probable es el modo seguro del RTC (hora no fiable, por ejemplo con la pila agotada). El portal lo muestra como "En espera". Se resuelve cambiando la pila y guardando parámetros ([`FIRMWARE.md` § Modo seguro y recuperación](FIRMWARE.md#modo-seguro-y-recuperación)).
-- **Arranque de 4 pitidos:** el RTC no entregó una hora fiable.
 - **Un relé o LED con brillo débil que no conmuta bien:** el síntoma típico de un pin que quedó como entrada flotante en lugar de salida firme, por inicializarlo antes de que el framework terminara de preparar los periféricos.
 - **El LED indicador enciende pero el actuador no:** el problema está en el lado de potencia (opto, MOSFET, bobina o `+V_bobina`), que aún no está montado ni verificado.
 

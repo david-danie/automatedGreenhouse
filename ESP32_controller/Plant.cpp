@@ -411,18 +411,31 @@ void Plant::allDevicesOff() {
 // fase OFF, salvo tras el último ON (no deja silencio final). buzzerUpdate()
 // avanza la máquina con millis(), igual que el throttling de loop().
 
-void Plant::buzzerBeep(uint8_t beeps) {
-  if (beeps == 0) return;
-  _buzzerBeepsLeft  = beeps;
+void Plant::buzzerBeep(const BuzzerPattern& p) {
+  if (p.beeps == 0) return;
+  _buzzerBeepsLeft  = p.beeps;
+  _buzzerOnMs       = p.onMs;
+  _buzzerOffMs      = p.offMs;
   _buzzerPhaseOn    = true;                 // arranca sonando
   _buzzerPhaseStart = millis();
   digitalWrite(buzzerPin, deviceOn);
 }
 
+void Plant::buzzerBeepSync(const BuzzerPattern& p) {
+  for (uint8_t i = 0; i < p.beeps; i++) {
+    digitalWrite(buzzerPin, deviceOn);
+    delay(p.onMs);
+    digitalWrite(buzzerPin, deviceOff);
+    if (i + 1 < p.beeps) delay(p.offMs);    // sin silencio tras el último
+  }
+}
+
 void Plant::buzzerUpdate() {
   if (_buzzerBeepsLeft == 0) return;        // inactivo: coste ~0
 
-  if (millis() - _buzzerPhaseStart < buzzerBeepMs) return;  // fase en curso
+  // Duración de la fase en curso: ON y OFF pueden diferir según el patrón.
+  uint16_t phaseMs = _buzzerPhaseOn ? _buzzerOnMs : _buzzerOffMs;
+  if (millis() - _buzzerPhaseStart < phaseMs) return;  // fase en curso
 
   if (_buzzerPhaseOn) {
     // Terminó una fase ON: consume un pitido y apaga.

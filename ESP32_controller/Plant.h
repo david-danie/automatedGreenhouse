@@ -101,11 +101,15 @@ class Plant {
 
     void printSystemData();
 
-    // ---- Buzzer no bloqueante (activo, GPIO 3) ----
-    // Arranca un tren de `beeps` pitidos de buzzerBeepMs ON / buzzerBeepMs OFF.
+    // ---- Buzzer (activo, GPIO 3) ----
+    // Arranca el patrón `p` (ver buzzerOk / buzzerFail en Constants.h) SIN bloquear.
     // NO suena aquí: solo arma el estado; el sonido lo produce buzzerUpdate()
     // llamado desde loop(). Un disparo nuevo reemplaza al patrón en curso.
-    void buzzerBeep(uint8_t beeps);
+    void buzzerBeep(const BuzzerPattern& p);
+    // Versión BLOQUEANTE: suena el patrón completo con delay(). Solo para los casos
+    // en que el equipo reinicia de inmediato (OTA correcta), donde el reproductor
+    // del loop no alcanzaría a sonar, o para errores breves dentro de un handler.
+    void buzzerBeepSync(const BuzzerPattern& p);
     // Llamada en cada iteración de loop(): avanza la máquina de estados del
     // buzzer según millis() y conmuta el pin sin bloquear. Coste ~0 cuando no
     // hay pitidos pendientes. Mismo patrón que el throttling de dispositivos.
@@ -195,6 +199,8 @@ class Plant {
     // pitido = 1 ON + 1 OFF, salvo el último, que no deja silencio final. 0 =
     // buzzer inactivo (buzzerUpdate() no hace nada).
     uint8_t  _buzzerBeepsLeft = 0;
+    uint16_t _buzzerOnMs      = 0;      // duración de la fase ON del patrón en curso
+    uint16_t _buzzerOffMs     = 0;      // duración de la fase OFF del patrón en curso
     bool     _buzzerPhaseOn   = false;  // true = fase sonando, false = silencio
     uint32_t _buzzerPhaseStart = 0;     // millis() del inicio de la fase actual
 
