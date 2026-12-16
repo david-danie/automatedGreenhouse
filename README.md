@@ -4,9 +4,9 @@
 
 <div align="justify">
 
-Controlador **embebido** para sistemas de cultivo, basado en un **ESP32-C3**, diseñado para automatizar el encendido y apagado de la iluminación, el riego y la ventilación. Su configuración se realiza desde cualquier celular mediante un **portal web** alojado en el propio microcontrolador, sin necesidad de instalar aplicaciones ni depender de servicios en la nube o frameworks externos.
+Controlador embebido para sistemas de cultivo, basado en un **ESP32-C3 Super Mini**, diseñado para automatizar el encendido y apagado de la iluminación, el riego y la ventilación. Su configuración se realiza desde cualquier navegador a través de un **portal web** desplegado desde el propio microcontrolador, sin necesidad de instalar aplicaciones ni depender de servicios en la nube o frameworks externos.
 
-El proyecto busca explorar cómo la tecnología puede facilitar la producción local y sustentable de algunas hortalizas en espacios de cultivo controlado, como invernaderos, huertos y pequeñas instalaciones domésticas. La intención es poder contribuir al abastecimiento de alimentos frescos en pequeñas comunidades y hogares, priorizando aquellas especies que mejor se adapten a las condiciones de estos métodos de cultivo.
+El proyecto busca explorar cómo la tecnología puede facilitar la producción local y sustentable de algunas hortalizas en espacios de cultivo controlado, como invernaderos, huertos y pequeñas instalaciones domésticas/urbanas. La motivación es contribuir al abastecimiento de alimentos frescos en pequeñas comunidades y hogares, priorizando aquellas especies que mejor se adapten a las condiciones de estos métodos de cultivo.
 
 </div>
 
@@ -38,7 +38,7 @@ El proyecto busca explorar cómo la tecnología puede facilitar la producción l
 
 <div align="justify">
 
-SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego** y la **ventilación**. Cada actuador se maneja desde el firmware del ESP32-C3 y se programa desde un portal web; no se requiere internet para operar.
+SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego** y la **ventilación**. Cada actuador sse programa desde un portal web a través de una red wifi local generada por el dispositivo.
 
 </div>
 
@@ -46,9 +46,9 @@ SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego*
 
 <div align="justify">
 
-La iluminación es un factor fundamental para el desarrollo de las plantas, ya que influye directamente en procesos como la fotosíntesis, el crecimiento y la floración. Además, cada etapa del cultivo puede requerir distintas condiciones de iluminación, tanto en duración como en espectro lumínico. Para ello, el sistema ofrece dos niveles de control:
+La iluminación es un factor fundamental para el desarrollo de las plantas, ya que influye directamente en procesos como la fotosíntesis, el crecimiento y la floración. Además, cada etapa del cultivo puede requerir distintas condiciones de iluminación, tanto en duración como en espectro lumínico **(PAR)**. Para ello, el sistema ofrece dos niveles de control:
 
-- Control de **lámparas convencionales (GPIO 0):** permite encender y apagar una lámpara de cultivo mediante un horario programado (fotoperiodo, que admite cruzar la medianoche). Esto lo hace compatible con una gran variedad de lámparas disponibles en el mercado, ya sean, fluorescentes, LED, HPS, etc.
+- Control de **lámparas convencionales (GPIO 0):** permite encender y apagar una lámpara de cultivo mediante un horario programado **(fotoperiodo)**. Esto lo hace compatible con una gran variedad de lámparas disponibles en el mercado, ya sean, fluorescentes, LED, HPS, etc.
 - Control independiente de **espectros azul y rojo (opcional, GPIO 1 y 2):** para quienes tengan mayor experiencia, el sistema permite regular por separado la intensidad de los espectros azul y rojo (dimmer por PWM), adaptando la luz a las necesidades del cultivo.
 
 </div>
