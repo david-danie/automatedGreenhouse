@@ -216,6 +216,9 @@
                 var(--primary) 0%,
                 var(--primary-2, var(--primary)) 100%);
         }
+        /* El título recibe el foco al cambiar a una vista sin campos (tabindex="-1"):
+           sirve para que los lectores de pantalla anuncien la vista, sin recuadro. */
+        #title:focus { outline: none; }
         /* En pantallas chicas la tarjeta ocupa el ancho con menos padding. */
         @media (max-width: 480px) {
             #card { padding: 20px; border-radius: 12px; }
@@ -840,8 +843,14 @@
         }
         .rescan-btn:hover { color: var(--primary, #2e7d32); border-color: var(--primary, #2e7d32); }
         .rescan-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-
-        #wifiScanning { font-size: 14px; color: var(--text-dim, #5c6f5a); }
+        .rescan-btn:disabled { cursor: default; opacity: .75; }
+        /* Mientras busca, el ícono gira (además del aviso dentro del selector).
+           transform no altera el tamaño del botón ni el layout. */
+        .rescan-btn.is-scanning svg { animation: rescan-spin 1s linear infinite; }
+        @keyframes rescan-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            .rescan-btn.is-scanning svg { animation: none; }
+        }
 
         /* Bloque de ayuda plegable "Antes de actualizar" (vista OTA). */
         .help {
@@ -1104,7 +1113,7 @@
 
 <body>
     <main id="card">
-        <h1 id="title">SmartPlant</h1>
+        <h1 id="title" tabindex="-1">SmartPlant</h1>
 
         <!-- Mensajes de resultado / error. [data-ok] permite estilos distintos. -->
         <p id="msg" class="msg" hidden></p>
@@ -1360,8 +1369,6 @@
 
         <!-- ============================== WI-FI ============================ -->
         <section id="view-wifi" class="view" hidden>
-            <p id="wifiScanning" hidden>Buscando redes…</p>
-
             <form id="formWifi" novalidate>
                 <div class="field">
                     <label for="ssid">Red</label>
@@ -1575,9 +1582,12 @@
                 $("btnCredentialsBack").hidden = (nuevo === "register");
             }
 
-            // Enfoca el primer control de la vista, sin mover el scroll.
-            const first = target && target.querySelector("input, select, button");
-            if (first) first.focus({ preventScroll: true });
+            // Enfoca el primer campo de la vista, sin mover el scroll. Si la vista no
+            // tiene campos (dashboard, salida…), enfoca el título: los lectores de
+            // pantalla anuncian así la vista nueva, y ningún botón queda resaltado por
+            // :focus-visible al cargar la página (antes "Editar" aparecía como presionado).
+            const first = target && target.querySelector("input, select, textarea");
+            (first || $("title")).focus({ preventScroll: true });
         }
 
         function showMsg(ok, texto) {
@@ -2204,9 +2214,18 @@
             const mio = ++escaneoVigente;
             const esVigente = () => mio === escaneoVigente;
             const sel = $("ssid");
+            const btnRescan = $("btnWifiRescan");
+            // Aviso visible mientras busca: opción de relleno dentro del propio selector
+            // (donde mira el usuario) y el ícono del botón girando.
             sel.innerHTML = "";
-            $("wifiScanning").hidden = false;
-            $("btnWifiRescan").disabled = true;
+            const buscando = document.createElement("option");
+            buscando.value = "";
+            buscando.textContent = "Buscando redes…";
+            buscando.disabled = true;
+            buscando.selected = true;
+            sel.appendChild(buscando);
+            btnRescan.disabled = true;
+            btnRescan.classList.add("is-scanning");
             try {
                 // El escaneo del firmware es ASÍNCRONO: la primera petición lo arranca y
                 // responde scanning=true al instante (antes bloqueaba ~2 s y congelaba
@@ -2246,8 +2265,10 @@
                 if (esVigente()) showMsg(false, "No se pudo escanear. Intenta de nuevo.");
             } finally {
                 if (esVigente()) {
-                    $("wifiScanning").hidden = true;
-                    $("btnWifiRescan").disabled = false;
+                    btnRescan.disabled = false;
+                    btnRescan.classList.remove("is-scanning");
+                    // Sin resultados (error, vacío o tiempo agotado): quita el aviso de relleno.
+                    if (sel.options.length === 1 && sel.options[0].disabled) sel.innerHTML = "";
                 }
             }
         }
