@@ -116,7 +116,7 @@ Ambos valores se ajustan según las condiciones ambientales y las necesidades de
 
 <div align="justify">
 
-Todo se ajusta desde el portal y se **aplica en vivo**, sin reiniciar el dispositivo. Las reglas de validación son idénticas en el navegador y en el firmware.
+Las configuraciones se capturan desde el portal y se aplican inmediatamente después de enviar los datos, sin necesidad de reiniciar el dispositivo. La entrada de datos se realiza principalmente mediante campos de formulario numéricos y de texto, así como selectores con opciones predefinidas. Además, se cuenta con reglas de validación estandarizadas, cuya lógica se mantiene consistente tanto en el formulario del portal como en el firmware del dispositivo.
 
 </div>
 
@@ -139,7 +139,9 @@ Todo se ajusta desde el portal y se **aplica en vivo**, sin reiniciar el disposi
 
 <div align="justify">
 
-El sistema utiliza un microcontrolador **ESP32-C3** (arquitectura RISC-V, un núcleo a 160 MHz), que integra conectividad Wi-Fi y ejecuta tanto la lógica de automatización como el servidor web desde su memoria flash. A través de sus entradas y salidas controla los distintos actuadores del cultivo: iluminación, ventilación y riego, además de permitir la regulación independiente de los espectros azul y rojo mediante PWM. También incorpora un **RTC DS3231** para mantener la referencia horaria de las tareas programadas y un buzzer para la señalización sonora.
+El sistema utiliza un microcontrolador **ESP32-C3 Super Mini**, basado en arquitectura RISC-V y con conectividad Wi-Fi integrada. Este se encarga de ejecutar la lógica de automatización, gestionar los actuadores y alojar el servidor web utilizado para la configuración y supervisión del cultivo.
+
+A través de sus entradas y salidas controla los sistemas de iluminación, ventilación y riego. También permite regular de forma independiente la intensidad de los espectros azul y rojo mediante **señales PWM**. Adicionalmente, incorpora un módulo de reloj en tiempo real **DS3231** para gestionar las tareas programadas y un **buzzer** para la notificación sonora del sistema.
 
 </div>
 
@@ -177,9 +179,9 @@ Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal ca
     <th>Configuración de red.</th>
   </tr>
   <tr>
-    <td><img src="./docs/img/portal-dashboard.png" alt="Dashboard del portal" width="240"/></td>
-    <td><img src="./docs/img/portal-edit.png" alt="Edición de parámetros" width="240"/></td>
-    <td><img src="./docs/img/portal-wifi.png" alt="Configuración de red Wi-Fi" width="240"/></td>
+    <td><img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="240"/></td>
+    <td><img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="240"/></td>
+    <td><img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="240"/></td>
   </tr>
 </table>
 <br>
@@ -191,7 +193,7 @@ El dashboard muestra el estado del cultivo en modo lectura; para editar hay que 
 </div>
 
 
-## ARQUITECTURA EN UNA VISTA
+## ARQUITECTURA EN UNA VISTA (ACTUAL)
 
 ```
 ┌──────────────┐   Wi-Fi (WPA2)   ┌─────────────────────────────┐
