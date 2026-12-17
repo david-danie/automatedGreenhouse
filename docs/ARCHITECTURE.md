@@ -40,7 +40,7 @@ Las decisiones más relevantes, cada una con enlace a su detalle:
 | Validación idéntica en navegador y dispositivo | Reglas replicadas bit a bit front↔firmware, contando por **carácter UTF-8** (no bytes), para que acentos y ñ no descuadren los límites entre JS y C++. | [Reglas de validación](#reglas-de-validación-deben-coincidir-front--firmware) |
 | Servir el portal sin agotar el heap | `send_P` entrega el portal (~16 KB gzip) directo desde flash; evita el pico de un `String` temporal que podía fallar en AP+STA. | [gzip](#servir-el-html-comprimido-gzip) |
 | Menos flash y carga más rápida | El HTML fuente se regenera sin comentarios y **comprimido con gzip** al artefacto del ESP32 (de ~93 KB a ~16 KB, −83 %); `handleRoot` lo sirve con `Content-Encoding: gzip`. | [gzip](#servir-el-html-comprimido-gzip) |
-| Seguridad del portal | Contraseña con **PBKDF2-HMAC-SHA256**, reset de fábrica restringido a la interfaz del AP y **límite de intentos** de login. | [Huecos de seguridad](FIRMWARE.md#7-web-services-and-authentication) |
+| Seguridad del portal | Contraseña con **PBKDF2-HMAC-SHA256**, reset de fábrica restringido a la interfaz del AP y **límite de intentos** de login. | [Huecos de seguridad](FIRMWARE.md#7-servicios-web-y-autenticación) |
 
 > Para el estado de cada capacidad (qué está verificado, en curso o planeado) ver
 > [ROADMAP.md § Estado actual](ROADMAP.md#estado-actual).

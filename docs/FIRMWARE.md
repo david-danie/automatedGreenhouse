@@ -1,6 +1,6 @@
 # Firmware
 
-## 1. Overview
+## 1. Visión general
 
 ### Responsabilidad y alcance
 
@@ -9,7 +9,7 @@ El firmware del ESP32-C3 automatiza la iluminación, el riego y la ventilación 
 - Sirve el portal web de configuración desde su propia flash, a través de un punto de acceso Wi-Fi propio.
 - Aplica los cambios de configuración en vivo, sin reiniciar.
 - Conserva la configuración en NVS entre cortes de luz.
-- Opera sin internet. La conexión a una red Wi-Fi del usuario es opcional y, por ahora, no se usa para enviar datos (ver [sección 10](#10-backend-connectivity)).
+- Opera sin internet. La conexión a una red Wi-Fi del usuario es opcional y, por ahora, no se usa para enviar datos (ver [sección 10](#10-conectividad-con-el-backend)).
 
 ### Plataformas de firmware
 
@@ -20,7 +20,7 @@ Existen dos implementaciones con el mismo comportamiento objetivo:
 | Arduino-ESP32 | `ESP32_controller/` | `main` | Estable. Es la que describe este documento |
 | ESP-IDF | `firmware/` | `esp-idf-migration` | En desarrollo |
 
-Las diferencias están en la [sección 12](#12-firmware-implementations).
+Las diferencias están en la [sección 12](#12-implementaciones-del-firmware).
 
 ### Relación con el hardware y el portal
 
@@ -29,7 +29,7 @@ Las diferencias están en la [sección 12](#12-firmware-implementations).
 - **API:** rutas, payloads y errores están en [`API-device.md`](API-device.md).
 - **Validación:** el navegador y el firmware aplican las mismas reglas, contando por carácter UTF-8 ([`ARCHITECTURE.md` § Reglas de validación](ARCHITECTURE.md#reglas-de-validación-deben-coincidir-front--firmware)).
 
-## 2. Firmware architecture
+## 2. Arquitectura del firmware
 
 ### Organización del código
 
@@ -52,7 +52,7 @@ Las diferencias están en la [sección 12](#12-firmware-implementations).
 
 ### Modelo de ejecución (setup() / loop())
 
-Todo corre en un único task (`loopTask`). `setup()` se ejecuta una vez (ver [sección 3](#3-system-initialization-and-network)). En cada iteración de `loop()`:
+Todo corre en un único task (`loopTask`). `setup()` se ejecuta una vez (ver [sección 3](#3-inicialización-del-sistema-y-red)). En cada iteración de `loop()`:
 
 - Siempre: `server.handleClient()` y `buzzerUpdate()`, seguidos de un `delay(2)` que cede la CPU al task IDLE.
 - Cada `deviceUpdateInterval` (1 s): `getCurrentTime()` (único punto de I²C periódico), `turnOnDevices()` y `updateWifi()`.
@@ -68,7 +68,7 @@ Con un solo task tocando `_currentTime` y `_systemStatus`, no hay carreras y no 
 - Al arrancar, `allDevicesOff()` apaga todo antes de leer cualquier configuración.
 - El buzzer usa una máquina de estados no bloqueante (`buzzerBeep` / `buzzerUpdate`) con dos patrones, éxito y falla. Están en [`HARDWARE.md`](HARDWARE.md#buzzer).
 
-## 3. System initialization and network
+## 3. Inicialización del sistema y red
 
 ### Secuencia de arranque
 
@@ -91,7 +91,7 @@ Con un solo task tocando `_currentTime` y `_systemStatus`, no hay carreras y no 
 - Configura como salida la lámpara, la bomba, el ventilador y el buzzer.
 - Silencia el buzzer y apaga todos los actuadores.
 - Lee la MAC y arranca el bus I²C (`Wire`).
-- Carga la configuración desde NVS (ver [sección 6](#6-configuration-and-persistence)).
+- Carga la configuración desde NVS (ver [sección 6](#6-configuración-y-persistencia)).
 
 La inicialización no va en el constructor: `Plant planta;` es global y su constructor corre antes de que el framework termine de preparar los periféricos, con lo que la configuración de GPIO o LEDC podría fallar sin avisar.
 
@@ -119,7 +119,7 @@ El AP siempre está activo. El STA se añade solo si hay credenciales guardadas;
 
 La configuración de red está en `setup()`. Las operaciones en ejecución (escaneo, guardado de credenciales y observación del intento) están en `Plant`: `scanNetworks()`, `saveWifiCredentials()` y `updateWifi()`.
 
-## 4. Crop control and scheduling
+## 4. Control del cultivo y programación horaria
 
 ### Parámetros del cultivo
 
@@ -183,11 +183,11 @@ La frecuencia es el **intervalo en horas** entre activaciones, no "veces por dí
 - **Sin dato:** antes de anclar, o si el RTC no es fiable, ambos valen `0`.
 - **Apagado:** el cultivo sigue envejeciendo con el equipo apagado, porque no hay un contador que se pierda.
 
-## 5. Time management
+## 5. Gestión del tiempo
 
 ### RTC DS3231
 
-El scheduling depende por completo del DS3231, que va por I²C en la dirección `0x68` (GPIO 8 para SDA y 9 para SCL). El `loop()` lo lee una vez por segundo y es el único punto de I²C periódico, para no compartir el bus `Wire` con otras tareas. Los detalles de conexión están en [`HARDWARE.md`](HARDWARE.md#6-timekeeping).
+El scheduling depende por completo del DS3231, que va por I²C en la dirección `0x68` (GPIO 8 para SDA y 9 para SCL). El `loop()` lo lee una vez por segundo y es el único punto de I²C periódico, para no compartir el bus `Wire` con otras tareas. Los detalles de conexión están en [`HARDWARE.md`](HARDWARE.md#6-reloj-y-temporización).
 
 ### Sincronización de hora
 
@@ -218,7 +218,7 @@ Con `_rtcValid == false`:
 
 **Pendiente:** distinguir *configuración pendiente* de *hardware degradado*. Si el cultivo nunca se ancló, es un arranque normal; si ya estaba anclado y se perdió la hora, la pila está agotada. El firmware tiene los dos datos (`_rtcValid` y `_cropStartDay`), pero aún no expone esa distinción.
 
-## 6. Configuration and persistence
+## 6. Configuración y persistencia
 
 ### Parámetros en RAM
 
@@ -279,7 +279,7 @@ Son dos operaciones distintas a propósito. Una se hace en cada cosecha; la otra
 - **Qué hace el reset:** `hardReset()` borra todos los namespaces (`system`, `plantData`, `config` y `wifi`), limpia las copias en RAM de la red y la sesión, y reinicia el ESP32. Se intercepta en `authUserCredentials()` antes de comparar credenciales. Como borra también la Wi-Fi, tras un reset hay que reconfigurarla.
 - **Límite:** quien conozca la contraseña del AP puede resetear sin credenciales. Endurecerlo exigiría hardware, como un botón físico, y queda como opción si se revisa el PCB.
 
-## 7. Web services and authentication
+## 7. Servicios web y autenticación
 
 ### Servidor HTTP
 
@@ -346,7 +346,7 @@ El primer arranque registra un usuario con `POST /usercredentials`. Las reglas d
 
 El estado se guarda en RAM para no desgastar la flash ni crear un bloqueo persistente. Un corte de energía reinicia el contador, así que esto frena scripts que insisten, no a alguien con acceso físico.
 
-## 8. Wi-Fi management
+## 8. Gestión de Wi-Fi
 
 ### Configuración STA
 
@@ -368,7 +368,7 @@ El STA se configura desde el portal, con una vista que exige sesión vigente. La
 
 Si hay credenciales guardadas al arrancar, `setup()` activa `setAutoReconnect(true)` y la reconexión tras un corte queda a cargo del framework. El firmware no tiene lógica propia de reintentos.
 
-## 9. Firmware update (OTA)
+## 9. Actualización del firmware (OTA)
 
 ### OTA local
 
@@ -418,7 +418,7 @@ El proyecto fija su tabla en `partitions.csv`, sin depender del esquema del IDE:
 
 No implementada. Descargaría el firmware con `httpUpdate.update(clientSecure, url)` en streaming y exigiría HTTPS con CA pinning y firma del firmware (verificar `sha256` o firma del release), que es lo que distingue una OTA segura de una OTA. Las consideraciones de TLS están en la [sección 10](#consideraciones-de-tls).
 
-## 10. Backend connectivity
+## 10. Conectividad con el backend
 
 El modelo de datos y los contratos del backend están en [`BACKEND.md`](BACKEND.md) y [`API-backend.md`](API-backend.md).
 
@@ -465,7 +465,7 @@ El backend exige HTTPS. Sin TLS, `email + contraseña + mac` y el token viajarí
 
 El firmware no abre ninguna conexión a un backend: no hay aprovisionamiento, ni envío de configuración o telemetría, ni OTA remota. Todo lo descrito en esta sección es diseño. Lo que sí está implementado del lado del backend (autenticación y provisión) está en [`ROADMAP.md`](ROADMAP.md#estado-actual).
 
-## 11. Build and deployment
+## 11. Compilación y despliegue
 
 ### Dependencias
 
@@ -495,7 +495,7 @@ No hay test runner: la validación se hace en hardware o a mano. Tras regenerar 
 - Flashear con `partitions.csv` por primera vez reescribe el layout y borra la NVS (usuario, Wi-Fi, configuración y `cropStart`).
 - Cambiar el enum `SystemStatus` cambia el tamaño del blob guardado. En ese caso hay que borrar la flash antes de cargar el firmware (ver [Namespaces y estructura de datos](#namespaces-y-estructura-de-datos)).
 
-## 12. Firmware implementations
+## 12. Implementaciones del firmware
 
 ### Arduino-ESP32
 

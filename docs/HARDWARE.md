@@ -2,7 +2,7 @@
 
 Tarjeta de control del ESP32-C3: arquitectura, pines, alimentación, interfaces de actuadores, reloj, conexiones, seguridad eléctrica y lista de materiales.
 
-## 1. Overview
+## 1. Visión general
 
 ### Responsabilidad y alcance
 
@@ -33,7 +33,7 @@ Este documento cubre la tarjeta de control y su interfaz con la potencia. La sel
 
 `ESP32_controller/Constants.h` es la fuente de verdad de pines, PWM y polaridad; si la documentación y el código divergen, gana el código. El comportamiento del firmware está en [`FIRMWARE.md`](FIRMWARE.md), las rutas del dispositivo en [`API-device.md`](API-device.md) y el diseño del sistema y del portal en [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-## 2. Hardware architecture
+## 2. Arquitectura del hardware
 
 ### Diagrama general del hardware
 
@@ -57,12 +57,12 @@ Este documento cubre la tarjeta de control y su interfaz con la potencia. La sel
 
 | Bloque | Función | Sección |
 |---|---|---|
-| Controlador | ESP32-C3 y asignación de pines | [3](#3-main-controller) |
-| Alimentación | Fuente de 24 VCD, regulación a 5 V y a 3.3 V | [4](#4-power-supply) |
-| Salidas digitales | Optoacoplador, MOSFET y bobina de relé o contactor (lámpara, bomba y ventilador) | [5](#5-actuator-interfaces) |
-| Canales PWM | MOSFET directo a los arreglos LED azul y rojo | [5](#5-actuator-interfaces) |
-| Buzzer | Buzzer activo con dos MOSFET | [5](#5-actuator-interfaces) |
-| Reloj | DS3231 por I²C con pila de respaldo | [6](#6-timekeeping) |
+| Controlador | ESP32-C3 y asignación de pines | [3](#3-controlador-principal) |
+| Alimentación | Fuente de 24 VCD, regulación a 5 V y a 3.3 V | [4](#4-alimentación) |
+| Salidas digitales | Optoacoplador, MOSFET y bobina de relé o contactor (lámpara, bomba y ventilador) | [5](#5-interfaces-de-actuadores) |
+| Canales PWM | MOSFET directo a los arreglos LED azul y rojo | [5](#5-interfaces-de-actuadores) |
+| Buzzer | Buzzer activo con dos MOSFET | [5](#5-interfaces-de-actuadores) |
+| Reloj | DS3231 por I²C con pila de respaldo | [6](#6-reloj-y-temporización) |
 
 ### Flujo de alimentación y señales
 
@@ -70,7 +70,7 @@ Este documento cubre la tarjeta de control y su interfaz con la potencia. La sel
 - **Señales de control:** cada GPIO digital excita el LED de un optoacoplador, que gobierna el MOSFET de la bobina. Los canales PWM manejan un MOSFET directo, sin opto, porque a 1 kHz un optoacoplador común deforma la señal.
 - **Tierras:** `GND_control` (lógica a 3.3 V) y `GND_potencia` (`+Vb`) están separadas, con un jumper opcional para unirlas ([detalle](#etapas-de-potencia-y-aislamiento)).
 
-## 3. Main controller
+## 3. Controlador principal
 
 ### ESP32-C3
 
@@ -106,7 +106,7 @@ Las cuatro salidas ON/OFF (lámpara, bomba, ventilador y buzzer) son **activas e
   - **GPIO 2:** un pull-down de 100 kΩ (alta impedancia) no suele afectar el arranque, pero conviene verificarlo (ver "Strapping Pins" en el datasheet del ESP32-C3).
   - Si alguno da problemas de arranque, se reubica la señal a un GPIO sin strapping. No se ha verificado en la placa; la descripción de GPIO 8 y 9 sale de la documentación de Espressif.
 
-## 4. Power supply
+## 4. Alimentación
 
 ### Entrada de alimentación
 
@@ -146,7 +146,7 @@ Pendiente de documentar: el consumo del ESP32-C3 y de la tarjeta completa.
 
 Pendiente de documentar: la protección de la entrada (fusible y polaridad inversa).
 
-## 5. Actuator interfaces
+## 5. Interfaces de actuadores
 
 ### Iluminación principal
 
@@ -220,11 +220,11 @@ El optoacoplador PC817 separa el dominio de control (3.3 V, `GND_control`) del d
 - **Tierras separadas:** por defecto `GND_control` y `GND_potencia` no se unen y el aislamiento es real. Un jumper opcional permite usar una sola fuente (p. ej. 5 V para control y bobinas), pero al cerrarlo se pierde el aislamiento galvánico.
 - **LED indicador:** va en el lado de control, en sumidero igual que el opto, con una resistencia fija de 680 Ω que no depende del voltaje de la bobina. Indica lo que pide el firmware, no que la bobina reciba corriente. Opcional: un LED "+Vb" en el lado de potencia (680 Ω, 2.2 kΩ o 4.7 kΩ para 5, 12 o 24 V).
 
-## 6. Timekeeping
+## 6. Reloj y temporización
 
 ### RTC DS3231
 
-Para temporizar el encendido y apagado de los equipos se usa un **DS3231** por I²C (dirección `0x68`), compensado por temperatura y de baja deriva. Va montado directamente en la tarjeta como IC de 8 pines (DS3231M), no como módulo. La hora no se configura con botones: el navegador la sincroniza ([`FIRMWARE.md`](FIRMWARE.md#5-time-management)).
+Para temporizar el encendido y apagado de los equipos se usa un **DS3231** por I²C (dirección `0x68`), compensado por temperatura y de baja deriva. Va montado directamente en la tarjeta como IC de 8 pines (DS3231M), no como módulo. La hora no se configura con botones: el navegador la sincroniza ([`FIRMWARE.md`](FIRMWARE.md#5-gestión-del-tiempo)).
 
 ### Comunicación I²C
 
@@ -251,11 +251,11 @@ El chip levanta el bit OSF cuando el oscilador se detuvo (primer arranque, pila 
 
 Pendiente de documentar: la precisión del reloj y la vida esperada de la pila.
 
-## 7. PCB design
+## 7. Diseño de la PCB
 
 ### Diseño esquemático
 
-Los esquemáticos vigentes son los de este documento: entrada de GPIO ([sección 3](#asignación-de-gpio)), salida digital y buzzer ([sección 5](#5-actuator-interfaces)) y RTC ([sección 6](#6-timekeeping)).
+Los esquemáticos vigentes son los de este documento: entrada de GPIO ([sección 3](#asignación-de-gpio)), salida digital y buzzer ([sección 5](#5-interfaces-de-actuadores)) y RTC ([sección 6](#6-reloj-y-temporización)).
 
 ### Diseño de PCB
 
@@ -269,7 +269,7 @@ Pendiente de documentar.
 
 Los componentes se eligieron entre los comunes (Basic) de JLCPCB. Las tierras de control y de potencia no se unen en el PCB; el jumper opcional (solder-bridge) permite unirlas.
 
-## 8. Electrical connections
+## 8. Conexiones eléctricas
 
 ### Conectores
 
@@ -277,7 +277,7 @@ Pendiente de documentar. Lo que sí está definido es que la tarjeta tiene un bo
 
 ### Diagramas de conexión
 
-Los diagramas de cada bloque están en las secciones [3](#asignación-de-gpio) (pines), [5](#5-actuator-interfaces) (salidas digitales y buzzer) y [6](#6-timekeeping) (RTC).
+Los diagramas de cada bloque están en las secciones [3](#asignación-de-gpio) (pines), [5](#5-interfaces-de-actuadores) (salidas digitales y buzzer) y [6](#6-reloj-y-temporización) (RTC).
 
 ### Interfaces externas
 
@@ -292,7 +292,7 @@ Instalación propuesta para conectar los actuadores al gabinete de control: las 
 
 <div align="center"><img src="./img/gabinete1.jpg" alt="Gabinete eléctrico" width="425" height="516"/></div>
 
-## 9. Electrical safety
+## 9. Seguridad eléctrica
 
 ### Separación de baja y alta tensión
 
@@ -312,7 +312,7 @@ El relé o contactor es a criterio del usuario. Si conmuta un motor de CA, sus c
 - El lado de potencia de las salidas digitales, el buzzer y los canales PWM están en una etapa de diseño; ver el estado en la [sección 1](#responsabilidad-y-alcance).
 - Quien conozca la contraseña del AP puede restablecer el equipo sin credenciales (ver [`FIRMWARE.md`](FIRMWARE.md#nuevo-cultivo-y-factory-reset)). Endurecerlo requeriría hardware, como un botón físico.
 
-## 10. Bill of materials (BOM)
+## 10. Lista de materiales (BOM)
 
 ### Lista de componentes
 
@@ -347,7 +347,7 @@ Pendiente de documentar: cantidades y referencias de fabricante (LCSC) completas
 
 Están en la última columna de la [lista de componentes](#lista-de-componentes). Pendiente de documentar: otras alternativas validadas.
 
-## 11. Assembly and validation
+## 11. Ensamblaje y validación
 
 ### Ensamblaje
 
@@ -372,7 +372,7 @@ No hay test runner: la validación se hace en hardware o a mano. Guardar paráme
 - **Un relé o LED con brillo débil que no conmuta bien:** el síntoma típico de un pin que quedó como entrada flotante en lugar de salida firme, por inicializarlo antes de que el framework terminara de preparar los periféricos.
 - **El LED indicador enciende pero el actuador no:** el problema está en el lado de potencia (opto, MOSFET, bobina o `+V_bobina`), que aún no está montado ni verificado.
 
-## 12. Hardware revisions
+## 12. Revisiones del hardware
 
 ### Revisiones de PCB
 
