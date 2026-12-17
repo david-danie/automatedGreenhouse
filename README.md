@@ -27,7 +27,7 @@ El proyecto busca explorar cómo la tecnología puede facilitar la producción l
   - [VENTILACIÓN / EXTRACCIÓN.](#ventilación--extracción)
 * [EL PORTAL Y LA CONFIGURACIÓN.](#el-portal-y-la-configuración)
 * [HARDWARE.](#hardware)
-* [ARQUITECTURA EN UNA VISTA.](#arquitectura-en-una-vista)
+* [ARQUITECTURA EN UNA VISTA.](#arquitectura-en-una-vista-actual)
 * [ESTADO DEL PROYECTO.](#estado-del-proyecto)
 * [ESTRUCTURA DEL REPOSITORIO.](#estructura-del-repositorio)
 * [DOCUMENTACIÓN.](#documentación)
@@ -116,7 +116,7 @@ Ambos valores se ajustan según las condiciones ambientales y las necesidades de
 
 <div align="justify">
 
-Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal captivo y abre el formulario automáticamente. Todo el frontend es un único archivo HTML con JavaScript vanilla servido desde la flash del microcontrolador, sin dependencias.
+Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal captivo y abre el formulario automáticamente. El frontend es un único archivo HTML con JavaScript vanilla servido desde la flash del microcontrolador, sin dependencias.
 
 </div>
 
