@@ -25,9 +25,8 @@ El proyecto busca explorar cómo la tecnología puede facilitar la producción l
   - [ILUMINACIÓN.](#iluminación)
   - [RIEGO.](#riego)
   - [VENTILACIÓN / EXTRACCIÓN.](#ventilación--extracción)
-* [CONFIGURACIÓN DISPONIBLE.](#configuración-disponible)
+* [EL PORTAL Y LA CONFIGURACIÓN.](#el-portal-y-la-configuración)
 * [HARDWARE.](#hardware)
-* [EL PORTAL.](#el-portal)
 * [ARQUITECTURA EN UNA VISTA.](#arquitectura-en-una-vista)
 * [ESTADO DEL PROYECTO.](#estado-del-proyecto)
 * [ESTRUCTURA DEL REPOSITORIO.](#estructura-del-repositorio)
@@ -38,7 +37,7 @@ El proyecto busca explorar cómo la tecnología puede facilitar la producción l
 
 <div align="justify">
 
-SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego** y la **ventilación**. Cada actuador sse programa desde un portal web a través de una red wifi local generada por el dispositivo.
+SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego** y la **ventilación**. Cada actuador se programa desde un portal web a través de una red wifi local generada por el dispositivo.
 
 </div>
 
@@ -74,7 +73,7 @@ La iluminación es un factor fundamental para el desarrollo de las plantas, ya q
 
 El riego permite suministrar a las plantas el agua necesaria para su desarrollo, por lo que tanto la frecuencia como la cantidad de agua aplicada son factores importantes para mantener una adecuada hidratación y evitar excesos o déficits hídricos. Para ello, el sistema automatiza el suministro de agua mediante el encendido y apagado de una **bomba o electroválvula (GPIO 10)**, permitiendo configurar de forma independiente dos parámetros:
 
-- **Frecuencia de riego:** define cuántas horas se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
+- **Frecuencia de riego:** define cada cuánto tiempo se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
 - **Duración del riego:** establece cuántos minutos permanece activo el sistema en cada ciclo.
 
 Ambos valores se ajustan según el método de riego (goteo, gravedad, NFT o aspersión, entre otros) y las necesidades hídricas del cultivo, permitiendo establecer ciclos de riego más cortos o prolongados, con mayor o menor frecuencia.
@@ -84,19 +83,20 @@ Ambos valores se ajustan según el método de riego (goteo, gravedad, NFT o aspe
 <br>
 <table align="center">
   <tr>
-    <th>&emsp;Goteo.&emsp;</th>
-    <th>&emsp;Gravedad.&emsp;</th>
-    <th>&emsp;Método NFT.&emsp;</th>
-    <th>&emsp;Válvula E.&emsp;</th>
+    <th>Goteo.</th>
+    <th>Gravedad.</th>
+    <th>Método NFT.</th>
+    <th>Válvula E.</th>
+  </tr>
+  <tr>
+    <td><img src="./docs/img/goteo.jpg" alt="Riego por goteo" width="240"/></td>
+    <td><img src="./docs/img/grav1.jpg" alt="Riego por gravedad" width="240"/></td>
+    <td><img src="./docs/img/NFT.jpg" alt="Método NFT" width="240"/></td>
+    <td><img src="./docs/img/valve.jpg" alt="Electroválvula" width="240"/></td>
   </tr>
 </table>
-<div align="center">
-  <img src="./docs/img/goteo.jpg" alt="Riego por goteo" width="100" height="150"/>&emsp;&emsp;&emsp;&emsp;
-  <img src="./docs/img/grav1.jpg" alt="Riego por gravedad" width="100" height="150"/>&emsp;&emsp;&emsp;&emsp;
-  <img src="./docs/img/NFT.jpg" alt="Método NFT" width="100" height="150"/>&emsp;&emsp;&emsp;&emsp;
-  <img src="./docs/img/valve.jpg" alt="Electroválvula" width="100" height="150"/>
-</div>
 <br>
+
 
 #### VENTILACIÓN / EXTRACCIÓN.
 
@@ -104,7 +104,7 @@ Ambos valores se ajustan según el método de riego (goteo, gravedad, NFT o aspe
 
 La ventilación contribuye a mantener condiciones ambientales adecuadas para el cultivo, ya que permite regular la temperatura, renovar el aire y reducir el exceso de humedad, factores que influyen directamente en el crecimiento y la salud de las plantas. Para ello, el sistema controla el encendido y apagado de un **ventilador y/o extractor (GPIO 7)** mediante dos parámetros configurables:
 
-- **Frecuencia de ventilación:** define cuántas horas se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
+- **Frecuencia de ventilación:** define cada cuánto tiempo se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
 - **Duración de la ventilación:** establece cuánto tiempo permanece encendido el ventilador o extractor en cada ciclo.
 
 Ambos valores se ajustan según las condiciones ambientales y las necesidades del cultivo, permitiendo establecer ciclos de ventilación más cortos o prolongados, con mayor o menor frecuencia.
@@ -112,9 +112,32 @@ Ambos valores se ajustan según las condiciones ambientales y las necesidades de
 </div>
 
 
-## CONFIGURACIÓN DISPONIBLE
+## EL PORTAL Y LA CONFIGURACIÓN
 
 <div align="justify">
+
+Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal captivo y abre el formulario automáticamente. Todo el frontend es un único archivo HTML con JavaScript vanilla servido desde la flash del microcontrolador, sin dependencias.
+
+</div>
+
+<br>
+<table align="center">
+  <tr>
+    <th>Dashboard.</th>
+    <th>Edición de parámetros.</th>
+    <th>Configuración de red.</th>
+  </tr>
+  <tr>
+    <td><img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="240"/></td>
+    <td><img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="240"/></td>
+    <td><img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="240"/></td>
+  </tr>
+</table>
+<br>
+
+<div align="justify">
+
+El dashboard muestra el estado del cultivo en modo lectura; para editar hay que autenticarse. La vista de red escanea las señales disponibles y conecta el dispositivo a la Wi-Fi del usuario sin perder el acceso al portal.
 
 Las configuraciones se capturan desde el portal y se aplican inmediatamente después de enviar los datos, sin necesidad de reiniciar el dispositivo. La entrada de datos se realiza principalmente mediante campos de formulario numéricos y de texto, así como selectores con opciones predefinidas. Además, se cuenta con reglas de validación estandarizadas, cuya lógica se mantiene consistente tanto en el formulario del portal como en el firmware del dispositivo.
 
@@ -159,36 +182,6 @@ A través de sus entradas y salidas controla los sistemas de iluminación, venti
 <div align="justify">
 
 La documentación técnica completa del hardware, incluyendo esquemáticos, etapas de potencia, conexiones del RTC y recomendaciones de instalación eléctrica, se encuentra en **[`docs/HARDWARE.md`](docs/HARDWARE.md)**.
-
-</div>
-
-
-## EL PORTAL
-
-<div align="justify">
-
-Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal captivo y abre el formulario automáticamente. Todo el frontend es un único archivo HTML con JavaScript vanilla servido desde el flash del microcontrolador: sin build, sin CDN, sin dependencias. Es la interfaz de configuración de todo lo anterior.
-
-</div>
-
-<br>
-<table align="center">
-  <tr>
-    <th>Dashboard.</th>
-    <th>Edición de parámetros.</th>
-    <th>Configuración de red.</th>
-  </tr>
-  <tr>
-    <td><img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="240"/></td>
-    <td><img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="240"/></td>
-    <td><img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="240"/></td>
-  </tr>
-</table>
-<br>
-
-<div align="justify">
-
-El dashboard muestra el estado del cultivo en modo lectura; para editar hay que autenticarse, lo que emite un token de sesión válido 30 minutos. La vista de red escanea las señales disponibles y conecta el dispositivo a la Wi-Fi del usuario sin perder el acceso al portal.
 
 </div>
 
