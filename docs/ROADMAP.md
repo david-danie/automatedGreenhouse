@@ -38,7 +38,7 @@ Firmware Arduino (`ESP32_controller/`), salvo que se indique:
 - ✅ **Conectividad Wi-Fi del usuario** (AP+STA, escaneo asíncrono, conexión + polling).
 - ✅ **Interruptor general del cultivo** (`enable`) que inhibe todos los actuadores.
 - ✅ **Modo seguro del RTC**: sin hora fiable (bit OSF del DS3231) no se acciona nada.
-- ✅ **Seguridad del portal** — los tres huecos resueltos ([detalle](FIRMWARE.md#7-web-services-and-authentication)): contraseña con PBKDF2-HMAC-SHA256 + salt; reset de fábrica restringido a la interfaz del AP (operación rutinaria separada en `POST /newcrop`); límite de intentos de login con espera creciente.
+- ✅ **Seguridad del portal** — los tres huecos resueltos ([detalle](FIRMWARE.md#7-servicios-web-y-autenticación)): contraseña con PBKDF2-HMAC-SHA256 + salt; reset de fábrica restringido a la interfaz del AP (operación rutinaria separada en `POST /newcrop`); límite de intentos de login con espera creciente.
 - ✅ **Portal servido gzip** (`Content-Encoding: gzip`, ~16 KB): round-trip del artefacto verificado. 📝 Falta la prueba en hardware del servido.
 - 📝 **OTA local** (`POST /otaupdate`, subir el `.bin` por el AP sin internet): doble slot en `partitions.csv`, cliente en el portal (vistas `ota`/`flashing`). Escrito; falta probar el flujo completo en hardware.
 - ✅ **Backend — autenticación y provisión**: infraestructura en Docker (Postgres/Timescale, MinIO, Mosquitto), esquema por Alembic, registro/login/refresh con JWT y vinculación de dispositivos con token revocable, verificados end-to-end ([estado](../pythonServer/README.md)).
