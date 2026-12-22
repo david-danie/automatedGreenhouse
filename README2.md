@@ -26,11 +26,11 @@ SmartPlant busca explorar cómo la tecnología puede facilitar la producción lo
 
 ## Vista general
 
-<!-- Sustituir por fotografías reales del prototipo y capturas del portal -->
+<!-- Pendiente: fotografía del prototipo y diseño de la PCB -->
 
 | Prototipo | Portal web | Diseño de hardware |
 |:---:|:---:|:---:|
-| Fotografía del dispositivo | Captura del dashboard | Diseño de PCB en KiCad |
+| Fotografía del dispositivo | <img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="200"/> | Diseño de PCB en EasyEDA |
 
 ### Arquitectura general
 
@@ -99,10 +99,9 @@ Permite encender y apagar una lámpara de cultivo mediante un horario programado
 
 Modalidad opcional para instalaciones con iluminación LED de canales independientes. Permite regular la intensidad de cada canal mediante PWM, con ajustes de 0 a 100 % en intervalos de 5 %.
 
-<!-- Capturas o fotografías de las modalidades de iluminación -->
-
 | Lámparas LED rojo/azul | Lámparas LED blancas | Otras lámparas |
 |:---:|:---:|:---:|
+| <img src="./docs/img/hyd_l.jpg" alt="Lámparas LED rojo y azul" width="180"/> | <img src="./docs/img/phi_lw.jpg" alt="Lámparas LED blancas" width="180"/> | <img src="./docs/img/phi_so.jpg" alt="Otras lámparas" width="180"/> |
 | Canales independientes | Control mediante relé | Control mediante relé |
 
 ### Riego
@@ -111,17 +110,16 @@ El sistema automatiza el suministro de agua mediante el encendido y apagado de u
 
 Su programación se basa en dos parámetros independientes:
 
-- **Frecuencia de riego:** intervalo entre activaciones, configurable desde una hora hasta 168 horas.
+- **Frecuencia de riego:** intervalo entre activaciones, con opciones predefinidas, desde cada hora hasta una vez por semana (168 horas).
 - **Duración del riego:** tiempo durante el cual permanece activo el actuador en cada ciclo.
 
 Los parámetros pueden ajustarse según el método de riego utilizado y las necesidades hídricas del cultivo.
 
 Entre las instalaciones compatibles se encuentran sistemas de goteo, gravedad, NFT y aspersión, siempre que el actuador utilizado sea eléctricamente compatible con la interfaz de control.
 
-<!-- Fotografías de métodos de riego -->
-
 | Goteo | Gravedad | NFT | Electroválvula |
 |:---:|:---:|:---:|:---:|
+| <img src="./docs/img/goteo.jpg" alt="Riego por goteo" width="200"/> | <img src="./docs/img/grav1.jpg" alt="Riego por gravedad" width="200"/> | <img src="./docs/img/NFT.jpg" alt="Método NFT" width="200"/> | <img src="./docs/img/valve.jpg" alt="Electroválvula" width="200"/> |
 | Riego localizado | Alimentación por gravedad | Técnica de película nutritiva | Control de flujo |
 
 ### Ventilación
@@ -130,7 +128,7 @@ El sistema controla el encendido y apagado de un ventilador o extractor (GPIO 7)
 
 La configuración contempla:
 
-- **Frecuencia de ventilación:** intervalo entre activaciones, configurable desde una hora hasta 168 horas.
+- **Frecuencia de ventilación:** intervalo entre activaciones, con opciones predefinidas, desde cada hora hasta una vez por semana (168 horas).
 - **Duración de la ventilación:** tiempo durante el cual permanece encendido el ventilador o extractor.
 
 Esta modalidad permite establecer ciclos de renovación de aire según las características de la instalación y las necesidades del cultivo.
@@ -158,10 +156,9 @@ El frontend está desarrollado como una aplicación web autocontenida, implement
 
 ### Interfaz
 
-<!-- Sustituir por capturas reales del proyecto -->
-
 | Dashboard | Edición de parámetros | Configuración Wi-Fi |
 |:---:|:---:|:---:|
+| <img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="220"/> | <img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="220"/> | <img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="220"/> |
 | Estado del sistema | Parámetros de automatización | Gestión de conectividad |
 
 ### Parámetros configurables
@@ -172,9 +169,9 @@ El frontend está desarrollado como una aplicación web autocontenida, implement
 | Canal LED azul | 0–100 % | PWM, intervalos de 5 % |
 | Canal LED rojo | 0–100 % | PWM, intervalos de 5 % |
 | Fotoperiodo | Hora de encendido y apagado | Admite cruce de medianoche |
-| Frecuencia de riego | 0–168 horas | 0 = desactivado |
+| Frecuencia de riego | Opciones predefinidas, hasta 168 horas | 0 = desactivado |
 | Duración de riego | 0–59 minutos | Al menos 1 minuto si está habilitado |
-| Frecuencia de ventilación | 0–168 horas | 0 = desactivado |
+| Frecuencia de ventilación | Opciones predefinidas, hasta 168 horas | 0 = desactivado |
 | Duración de ventilación | 0–59 minutos | Al menos 1 minuto si está habilitado |
 | Hora del dispositivo | Fecha y hora | Sincronización desde navegador y RTC |
 | Interruptor general | ON / OFF | Habilitación global del sistema |
@@ -271,8 +268,8 @@ SmartPlant se encuentra en desarrollo evolutivo. El firmware basado en Arduino-E
 | Scheduling mediante RTC | Implementado |
 | Gestión de sesiones | Implementado |
 | Wi-Fi AP+STA | Implementado |
-| OTA local | Implementado |
-| Backend y provisión | En desarrollo |
+| OTA local | Implementado, pendiente de probar en hardware |
+| Backend: autenticación y provisión | Implementado |
 | Telemetría | En desarrollo |
 | Migración a ESP-IDF | En desarrollo |
 | OTA segura mediante TLS | Planeado |
@@ -298,7 +295,7 @@ El estado detallado, incluyendo las categorías *verificado*, *verificado en har
 ├── ESP32_controller/   # Firmware estable (Arduino-ESP32)
 ├── firmware/           # Migración a ESP-IDF
 ├── HTML/               # Portal web, fuentes y scripts
-├── ESP32_Board/        # Diseño de PCB en KiCad
+├── ESP32_Board/        # Diseño de la tarjeta (en actualización)
 ├── pythonServer/       # Backend FastAPI + Alembic + Docker
 ├── docs/               # Documentación técnica
 ├── README.md
