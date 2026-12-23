@@ -1,266 +1,344 @@
+
 # SmartPlant — Controlador de Cultivo IoT
 
-**Español** · **[English](README.en.md)**
+**Español · [English](README.en.md)**
 
-<div align="justify">
+Controlador embebido para sistemas de cultivo, basado en un **ESP32-C3 Super Mini**, diseñado para automatizar la iluminación, el riego y la ventilación. Incorpora un portal web alojado directamente en el microcontrolador, desde el cual es posible supervisar y configurar el sistema utilizando cualquier navegador, sin instalar aplicaciones ni depender de servicios externos para su funcionamiento básico.
 
-Controlador embebido para sistemas de cultivo, basado en un **ESP32-C3 Super Mini**, diseñado para automatizar el encendido y apagado de la iluminación, el riego y la ventilación. Su configuración se realiza desde cualquier navegador a través de un **portal web** desplegado desde el propio microcontrolador, sin necesidad de instalar aplicaciones ni depender de servicios en la nube o frameworks externos.
+SmartPlant busca explorar cómo la tecnología puede facilitar la producción local y sustentable de hortalizas en espacios de cultivo controlado, como invernaderos, huertos e instalaciones domésticas o urbanas. El objetivo es desarrollar una solución accesible y autónoma que contribuya al abastecimiento de alimentos frescos en pequeños hogares y comunidades.
 
-El proyecto busca explorar cómo la tecnología puede facilitar la producción local y sustentable de algunas hortalizas en espacios de cultivo controlado, como invernaderos, huertos y pequeñas instalaciones domésticas/urbanas. La motivación es contribuir al abastecimiento de alimentos frescos en pequeñas comunidades y hogares, priorizando aquellas especies que mejor se adapten a las condiciones de estos métodos de cultivo.
+## Características principales
 
-</div>
+- Automatización programable de iluminación, riego y ventilación.
+- Portal web local con detección automática mediante captive portal.
+- Configuración en tiempo real, sin reiniciar el dispositivo.
+- Funcionamiento autónomo, sin dependencia de servicios en la nube.
+- Reloj en tiempo real DS3231 para la programación de tareas.
+- Control PWM independiente de canales LED azul y rojo (opcional).
+- Conectividad Wi-Fi AP+STA y actualización OTA local.
+- Arquitectura preparada para incorporar telemetría y servicios backend.
 
-<br>
-<div align="center">
-  <img src="./docs/img/descripcion.png" alt="Diagrama general del sistema" width="675" height="345"/>
-</div>
-<br>
+**Tecnologías**
 
-`C++` · `ESP32-C3` · `Arduino / ESP-IDF` · `Vanilla JS` · `HTML/CSS` · `mbedTLS (planned)` · `FastAPI + PostgreSQL (in progress)`
+`C++` · `ESP32-C3` · `Arduino-ESP32` · `ESP-IDF (migración)` · `Vanilla JS` · `HTML/CSS` · `mbedTLS` · `FastAPI` · `PostgreSQL` · `MQTT (planned)`
 
+---
 
-## CONTENIDO
+## Vista general
 
-* [QUÉ CONTROLA Y CÓMO.](#qué-controla-y-cómo)
-  - [ILUMINACIÓN.](#iluminación)
-  - [RIEGO.](#riego)
-  - [VENTILACIÓN / EXTRACCIÓN.](#ventilación--extracción)
-* [EL PORTAL Y LA CONFIGURACIÓN.](#el-portal-y-la-configuración)
-* [HARDWARE.](#hardware)
-* [ARQUITECTURA EN UNA VISTA.](#arquitectura-en-una-vista-actual)
-* [ESTADO DEL PROYECTO.](#estado-del-proyecto)
-* [ESTRUCTURA DEL REPOSITORIO.](#estructura-del-repositorio)
-* [DOCUMENTACIÓN.](#documentación)
+<!-- Pendiente: fotografía del prototipo y diseño de la PCB -->
 
+| Prototipo | Portal web | Diseño de hardware |
+|:---:|:---:|:---:|
+| Fotografía del dispositivo | <img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="200"/> | Diseño de PCB en EasyEDA |
 
-## QUÉ CONTROLA Y CÓMO
+### Arquitectura general
 
-<div align="justify">
+```mermaid
+flowchart TB
+    USER["Navegador web"]
 
-SmartPlant automatiza el encendido y apagado de la **iluminación**, el **riego** y la **ventilación**. Cada actuador se programa desde un portal web a través de una red wifi local generada por el dispositivo.
+    subgraph DEVICE["ESP32-C3 · SmartPlant"]
+        WIFI["Wi-Fi Access Point"]
+        WEB["Servidor HTTP"]
+        API["API REST / JSON"]
+        FW["Firmware"]
+        RTC["RTC DS3231"]
+        NVS["NVS / Configuración"]
 
-</div>
+        WIFI --> WEB
+        WEB <--> API
+        API <--> FW
+        FW <--> RTC
+        FW <--> NVS
+    end
 
-#### ILUMINACIÓN.
+    USER <-->|HTTP / JSON| WIFI
 
-<div align="justify">
+    FW --> LIGHT["Iluminación"]
+    FW --> WATER["Riego"]
+    FW --> FAN["Ventilación"]
 
-La iluminación es un factor fundamental para el desarrollo de las plantas, ya que influye directamente en procesos como la fotosíntesis, el crecimiento y la floración. Además, cada etapa del cultivo puede requerir distintas condiciones de iluminación, tanto en duración como en espectro lumínico **(PAR)**. Para ello, el sistema ofrece dos niveles de control:
-
-- Control de **lámparas convencionales (GPIO 0):** permite encender y apagar una lámpara de cultivo mediante un horario programado **(fotoperiodo)**. Esto lo hace compatible con una gran variedad de lámparas disponibles en el mercado, ya sean, fluorescentes, LED, HPS, etc.
-- Control independiente de **espectros azul y rojo (opcional, GPIO 1 y 2):** para quienes tengan mayor experiencia, el sistema permite regular por separado la intensidad de los espectros azul y rojo (dimmer por PWM), adaptando la luz a las necesidades del cultivo.
-
-</div>
-
-<br>
-<table align="center">
-  <tr>
-    <th>Lámparas rojo/azul.</th>
-    <th>Lámparas blancas.</th>
-    <th>Otras lámparas.</th>
-  </tr>
-</table>
-<div align="center">
-  <img src="./docs/img/hyd_l.jpg" alt="Lámparas LED rojo y azul" width="100" height="150"/>&emsp;&emsp;&emsp;&emsp;
-  <img src="./docs/img/phi_lw.jpg" alt="Lámparas LED blancas" width="100" height="150"/>&emsp;&emsp;&emsp;&emsp;
-  <img src="./docs/img/phi_so.jpg" alt="Otras lámparas" width="100" height="150"/>
-</div>
-<br>
-
-#### RIEGO.
-
-<div align="justify">
-
-El riego permite suministrar a las plantas el agua necesaria para su desarrollo, por lo que tanto la frecuencia como la cantidad de agua aplicada son factores importantes para mantener una adecuada hidratación y evitar excesos o déficits hídricos. Para ello, el sistema automatiza el suministro de agua mediante el encendido y apagado de una **bomba o electroválvula (GPIO 10)**, permitiendo configurar de forma independiente dos parámetros:
-
-- **Frecuencia de riego:** define cada cuánto tiempo se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
-- **Duración del riego:** establece cuántos minutos permanece activo el sistema en cada ciclo.
-
-Ambos valores se ajustan según el método de riego (goteo, gravedad, NFT o aspersión, entre otros) y las necesidades hídricas del cultivo, permitiendo establecer ciclos de riego más cortos o prolongados, con mayor o menor frecuencia.
-
-</div>
-
-<br>
-<table align="center">
-  <tr>
-    <th>Goteo.</th>
-    <th>Gravedad.</th>
-    <th>Método NFT.</th>
-    <th>Válvula E.</th>
-  </tr>
-  <tr>
-    <td><img src="./docs/img/goteo.jpg" alt="Riego por goteo" width="240"/></td>
-    <td><img src="./docs/img/grav1.jpg" alt="Riego por gravedad" width="240"/></td>
-    <td><img src="./docs/img/NFT.jpg" alt="Método NFT" width="240"/></td>
-    <td><img src="./docs/img/valve.jpg" alt="Electroválvula" width="240"/></td>
-  </tr>
-</table>
-<br>
-
-
-#### VENTILACIÓN / EXTRACCIÓN.
-
-<div align="justify">
-
-La ventilación contribuye a mantener condiciones ambientales adecuadas para el cultivo, ya que permite regular la temperatura, renovar el aire y reducir el exceso de humedad, factores que influyen directamente en el crecimiento y la salud de las plantas. Para ello, el sistema controla el encendido y apagado de un **ventilador y/o extractor (GPIO 7)** mediante dos parámetros configurables:
-
-- **Frecuencia de ventilación:** define cada cuánto tiempo se activa el sistema, con intervalos configurables desde una hora hasta una vez por semana.
-- **Duración de la ventilación:** establece cuánto tiempo permanece encendido el ventilador o extractor en cada ciclo.
-
-Ambos valores se ajustan según las condiciones ambientales y las necesidades del cultivo, permitiendo establecer ciclos de ventilación más cortos o prolongados, con mayor o menor frecuencia.
-
-</div>
-
-
-## EL PORTAL Y LA CONFIGURACIÓN
-
-<div align="justify">
-
-Al conectarse a la red **SmartPlant**, el sistema operativo detecta el portal captivo y abre el formulario automáticamente. El frontend es un único archivo HTML con JavaScript vanilla servido desde la flash del microcontrolador, sin dependencias.
-
-</div>
-
-<br>
-<table align="center">
-  <tr>
-    <th>Dashboard.</th>
-    <th>Edición de parámetros.</th>
-    <th>Configuración de red.</th>
-  </tr>
-  <tr>
-    <td><img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="240"/></td>
-    <td><img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="240"/></td>
-    <td><img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="240"/></td>
-  </tr>
-</table>
-<br>
-
-<div align="justify">
-
-El dashboard muestra el estado del cultivo en modo lectura; para editar hay que autenticarse. La vista de red escanea las señales disponibles y conecta el dispositivo a la Wi-Fi del usuario sin perder el acceso al portal.
-
-Las configuraciones se capturan desde el portal y se aplican inmediatamente después de enviar los datos, sin necesidad de reiniciar el dispositivo. La entrada de datos se realiza principalmente mediante campos de formulario numéricos y de texto, así como selectores con opciones predefinidas. Además, se cuenta con reglas de validación estandarizadas, cuya lógica se mantiene consistente tanto en el formulario del portal como en el firmware del dispositivo.
-
-</div>
-
-| Parámetro | Rango / opciones | Notas |
-|-----------|------------------|-------|
-| **Lámpara** | ON / OFF | Lámpara principal (sin regulación) |
-| Espectro **azul** *(avanzado, opcional)* | 0–100 % | Dimmeable; intervalos de 5% |
-| Espectro **rojo** *(avanzado, opcional)* | 0–100 % | Dimmeable; intervalos de 5% |
-| **Fotoperiodo** | Hora de encendido y apagado | Admite cruce de medianoche |
-| **Riego** — frecuencia | Hasta una vez por semana (`0` = apagado) | Intervalo en horas |
-| **Riego** — duración | 0–59 min por ciclo | Debe ser al menos 1 si la frecuencia no es 0 |
-| **Ventilación** — frecuencia | Hasta una vez por semana (`0` = apagado) | Intervalo en horas |
-| **Ventilación** — duración | 0–59 min por ciclo | Debe ser al menos 1 si la frecuencia no es 0 |
-| **Hora del dispositivo** | Fecha y hora | Se sincroniza desde el navegador, se mantiene con un RTC |
-| **Interruptor general** (`enable`) | ON / OFF | Desactiva el cultivo |
-| **Red Wi-Fi del usuario** | SSID + contraseña | AP+STA condicional; para nube/telemetría a futuro |
-
-
-## HARDWARE
-
-<div align="justify">
-
-El sistema utiliza un microcontrolador **ESP32-C3 Super Mini**, basado en arquitectura RISC-V y con conectividad Wi-Fi integrada. Este se encarga de ejecutar la lógica de automatización, gestionar los actuadores y alojar el servidor web utilizado para la configuración y supervisión del cultivo.
-
-A través de sus entradas y salidas controla los sistemas de iluminación, ventilación y riego. También permite regular de forma independiente la intensidad de los espectros azul y rojo mediante **señales PWM**. Adicionalmente, incorpora un módulo de reloj en tiempo real **DS3231** para gestionar las tareas programadas y un **buzzer** para la notificación sonora del sistema.
-
-</div>
-
-| Componente | GPIO | Notas |
-|-----------|------|-------|
-| Lámpara | 0 | Salida digital (activa en bajo: `LOW` = encendido) |
-| LED azul | 1 | PWM canal 1 |
-| LED rojo | 2 | PWM canal 2 |
-| Buzzer | 3 | Señalización sonora (activo en bajo: `LOW` = suena) |
-| Ventilador | 7 | Relé (activo en bajo: `LOW` = encendido) |
-| Bomba de agua | 10 | Relé (activo en bajo: `LOW` = encendido) |
-| RTC DS3231 | 8 (SDA) / 9 (SCL) | I²C `0x68`. Reloj externo para scheduling |
-| Regulador 3.3 V | — | AMS1117. Genera los 3.3 V de la placa |
-
-<div align="justify">
-
-La documentación técnica completa del hardware, incluyendo esquemáticos, etapas de potencia, conexiones del RTC y recomendaciones de instalación eléctrica, se encuentra en **[`docs/HARDWARE.md`](docs/HARDWARE.md)**.
-
-</div>
-
-
-## ARQUITECTURA EN UNA VISTA (ACTUAL)
-
-```
-┌──────────────┐   Wi-Fi (WPA2)   ┌─────────────────────────────┐
-│  📱 Cliente  │ ────────────────▶│   ESP32-C3  "SmartPlant"    │
-│ (navegador)  │   HTTP / JSON    │ ┌─────────────────────────┐ │
-└──────────────┘                  │ │ Portal captivo (AP)     │ │
-                                  │ │ SPA en 1 HTML (vanilla) │ │
-                                  │ └─────────────────────────┘ │
-   red del usuario   ◀────────────│ ┌─────────────────────────┐ │
-   (Internet, futuro)             │ │STA  (AP+STA condicional)│ │
-                                  │ └─────────────────────────┘ │
-                                  │  PWM LEDs · Bomba · Fan ·   │
-                                  │  RTC DS3231 · NVS · Token   │
-                                  └─────────────────────────────┘
+    DEVICE -.->|"Conectividad futura"| BACKEND["Backend IoT"]
 ```
 
-<div align="justify">
+La operación principal se ejecuta localmente en el ESP32-C3. El backend constituye una ampliación independiente de la arquitectura, orientada a incorporar servicios de autenticación, telemetría y almacenamiento remoto.
 
-El frontend es una **máquina de estados** en un único HTML; el firmware expone una API JSON y aplica la configuración al instante. Toda la comunicación navegador↔microcontrolador ocurre dentro de la red local del AP. El detalle está en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); el contrato de la API, en [`docs/API-device.md`](docs/API-device.md).
+---
 
-</div>
+## Contenido
 
+1. [Funcionalidades](#funcionalidades)
+   - [Iluminación](#iluminación)
+   - [Riego](#riego)
+   - [Ventilación](#ventilación)
+2. [Portal web y configuración](#portal-web-y-configuración)
+3. [Hardware](#hardware)
+4. [Arquitectura del sistema](#arquitectura-del-sistema)
+5. [Estado del proyecto](#estado-del-proyecto)
+6. [Estructura del repositorio](#estructura-del-repositorio)
+7. [Documentación](#documentación)
 
-## ESTADO DEL PROYECTO
+---
 
-<div align="justify">
+## Funcionalidades
 
-El firmware Arduino es **funcional** (portal, scheduling, sesión, Wi-Fi AP+STA, OTA local, seguridad del portal); el backend tiene **autenticación y provisión** corriendo; están **en curso** la telemetría del backend y la migración del firmware a ESP-IDF, y **planeados** la OTA segura sobre TLS y la medición de temperatura/humedad.
+SmartPlant automatiza tres subsistemas fundamentales para el funcionamiento de una instalación de cultivo controlado: iluminación, riego y ventilación.
 
-El estado detallado —con nivel de evidencia por capacidad (verificado / verificado en hardware / escrito sin probar / en curso / planeado)— es la única fuente de verdad y vive en **[`docs/ROADMAP.md` § Estado actual](docs/ROADMAP.md#estado-actual)**.
+Cada actuador dispone de parámetros de programación independientes, configurables desde el portal web a través de una conexión Wi-Fi local.
 
-</div>
+### Iluminación
 
+La iluminación influye directamente en procesos como la fotosíntesis, el crecimiento y la floración, según su duración y su espectro lumínico (PAR). SmartPlant ofrece dos modalidades de control:
 
-## ESTRUCTURA DEL REPOSITORIO
+**1. Control de lámparas convencionales (GPIO 0)**
 
-```
+Permite encender y apagar una lámpara de cultivo mediante un horario programado (fotoperiodo). Es compatible con lámparas que admitan control mediante conmutación eléctrica, como LED, fluorescentes y HPS, siempre que se utilicen las interfaces eléctricas adecuadas.
+
+**2. Control independiente de canales LED azul y rojo (GPIO 1 y 2)**
+
+Modalidad opcional para instalaciones con iluminación LED de canales independientes (requiere hardware adicional). Permite regular la intensidad de cada canal mediante PWM, con ajustes de 0 a 100 % en intervalos de 5 %.
+
+| Lámparas LED rojo/azul | Lámparas LED blancas | Otras lámparas |
+|:---:|:---:|:---:|
+| <img src="./docs/img/hyd_l.jpg" alt="Lámparas LED rojo y azul" width="180"/> | <img src="./docs/img/phi_lw.jpg" alt="Lámparas LED blancas" width="180"/> | <img src="./docs/img/phi_so.jpg" alt="Otras lámparas" width="180"/> |
+| Canales independientes | Control mediante relé | Control mediante relé |
+
+### Riego
+
+El riego transporta los nutrientes esenciales a la planta y permite realizar la fotosíntesis. El sistema automatiza el suministro de agua mediante el encendido y apagado de una bomba o electroválvula (GPIO 10).
+
+Su programación se basa en dos parámetros independientes:
+
+- **Frecuencia de riego:** intervalo entre activaciones, con opciones predefinidas, desde cada hora hasta una vez por semana (168 horas).
+- **Duración del riego:** tiempo durante el cual permanece activo el actuador en cada ciclo.
+
+Los parámetros pueden ajustarse según el método de riego utilizado y las necesidades hídricas del cultivo.
+
+Entre las instalaciones compatibles se encuentran sistemas de goteo, gravedad, NFT y aspersión, siempre que el actuador utilizado sea eléctricamente compatible con la interfaz de control.
+
+| Goteo | Gravedad | NFT | Electroválvula |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/img/goteo.jpg" alt="Riego por goteo" width="200"/> | <img src="./docs/img/grav1.jpg" alt="Riego por gravedad" width="200"/> | <img src="./docs/img/NFT.jpg" alt="Método NFT" width="200"/> | <img src="./docs/img/valve.jpg" alt="Electroválvula" width="200"/> |
+| Riego localizado | Alimentación por gravedad | Técnica de película nutritiva | Control de flujo |
+
+### Ventilación
+
+La ventilación renueva el aire del cultivo y aporta el CO₂ necesario para la fotosíntesis. El sistema controla el encendido y apagado de un ventilador o extractor (GPIO 7) mediante ciclos programables.
+
+La configuración contempla:
+
+- **Frecuencia de ventilación:** intervalo entre activaciones, con opciones predefinidas, desde cada hora hasta una vez por semana (168 horas).
+- **Duración de la ventilación:** tiempo durante el cual permanece encendido el ventilador o extractor.
+
+Esta modalidad permite establecer ciclos de renovación de aire según las características de la instalación y las necesidades del cultivo.
+
+El control actual es temporizado. La regulación automática basada en mediciones de temperatura y humedad forma parte de las ampliaciones previstas.
+
+---
+
+## Portal web y configuración
+
+SmartPlant incorpora un portal web alojado directamente en la memoria flash del ESP32-C3.
+
+Al conectarse a la red Wi-Fi del dispositivo, el sistema operativo del cliente puede detectar el captive portal y abrir automáticamente la interfaz de configuración.
+
+El frontend está desarrollado como una aplicación web autocontenida, implementada en un único archivo HTML con JavaScript vanilla, HTML y CSS, sin dependencias externas.
+
+### Características del portal
+
+- **Interfaz local:** no necesita conexión a Internet para las operaciones básicas.
+- **Dashboard:** consulta del estado actual del sistema.
+- **Autenticación:** las operaciones de modificación requieren una sesión autenticada.
+- **Configuración inmediata:** los cambios se aplican sin reiniciar el dispositivo.
+- **Gestión Wi-Fi:** escaneo de redes y configuración de conexión mediante AP+STA.
+- **Validación compartida:** las reglas de entrada se mantienen consistentes entre el frontend y el firmware.
+
+### Interfaz
+
+| Dashboard | Edición de parámetros | Configuración Wi-Fi |
+|:---:|:---:|:---:|
+| <img src="./docs/img/portal-dashboard.jpg" alt="Dashboard del portal" width="220"/> | <img src="./docs/img/portal-edit.jpg" alt="Edición de parámetros" width="220"/> | <img src="./docs/img/portal-wifi.jpg" alt="Configuración de red Wi-Fi" width="220"/> |
+| Estado del sistema | Parámetros de automatización | Gestión de conectividad |
+
+### Parámetros configurables
+
+| Parámetro | Rango / opciones | Descripción |
+|:---|:---|:---|
+| Lámpara | ON / OFF | Lámpara principal, sin regulación de intensidad |
+| Canal LED azul | 0–100 % | PWM, intervalos de 5 % |
+| Canal LED rojo | 0–100 % | PWM, intervalos de 5 % |
+| Fotoperiodo | Hora de encendido y apagado | Admite cruce de medianoche |
+| Frecuencia de riego | Opciones predefinidas, hasta 168 horas | Intervalo en horas; 0 = desactivado |
+| Duración de riego | 0–59 minutos | Al menos 1 minuto si está habilitado |
+| Frecuencia de ventilación | Opciones predefinidas, hasta 168 horas | Intervalo en horas; 0 = desactivado |
+| Duración de ventilación | 0–59 minutos | Al menos 1 minuto si está habilitado |
+| Hora del dispositivo | Fecha y hora | Sincronización desde navegador y RTC |
+| Interruptor general | ON / OFF | Habilitación global del sistema |
+| Red Wi-Fi | SSID + contraseña | Configuración de conexión STA, prevista para nube y telemetría |
+
+La programación utiliza un módulo RTC DS3231 para mantener la referencia temporal del dispositivo.
+
+La especificación completa de las rutas HTTP, payloads, validaciones y respuestas se encuentra en [`docs/API-device.md`](docs/API-device.md).
+
+---
+
+## Hardware
+
+El controlador utiliza un **ESP32-C3 Super Mini**, microcontrolador basado en arquitectura RISC-V con conectividad Wi-Fi integrada.
+
+El dispositivo ejecuta la lógica de automatización, gestiona las salidas de control y aloja el servidor web utilizado para supervisar y configurar el sistema.
+
+Adicionalmente, incorpora un módulo de reloj en tiempo real DS3231 y un buzzer para señalización sonora.
+
+### Componentes y asignación de GPIO
+
+| Componente | GPIO | Función |
+|:---|:---:|:---|
+| Lámpara | 0 | Salida digital, activa en LOW |
+| LED azul | 1 | PWM, canal 1 |
+| LED rojo | 2 | PWM, canal 2 |
+| Buzzer | 3 | Señalización sonora, activo en LOW |
+| Ventilador | 7 | Relé, activo en LOW |
+| Bomba de agua | 10 | Relé, activo en LOW |
+| RTC DS3231 | 8 / 9 | I²C: SDA / SCL, dirección 0x68 |
+| Regulador AMS1117 | — | Regulación de alimentación a 3.3 V |
+
+**Consideraciones de hardware:**
+
+- Las salidas de control trabajan con lógica activa en bajo cuando se indica.
+- Los actuadores de potencia requieren etapas de interfaz adecuadas; no deben conectarse directamente a los GPIO.
+- La compatibilidad eléctrica de las lámparas, bombas y ventiladores debe verificarse antes de su instalación.
+- La alimentación y las protecciones eléctricas deben dimensionarse de acuerdo con los actuadores utilizados.
+
+La documentación completa, incluyendo esquemáticos, conexiones, etapas de potencia, alimentación y lista de materiales, se encuentra en [`docs/HARDWARE.md`](docs/HARDWARE.md).
+
+<!-- Fotografía de PCB / prototipo ensamblado -->
+
+---
+
+## Arquitectura del sistema
+
+El sistema se organiza en torno al ESP32-C3, que integra la interfaz de usuario, la API de comunicación y la lógica de control.
+
+### Comunicación local
+
+La comunicación entre el navegador y el microcontrolador se realiza mediante HTTP y JSON dentro de la red Wi-Fi generada por el dispositivo.
+
+El portal utiliza una arquitectura de aplicación de página única (SPA), implementada en un único archivo HTML.
+
+El firmware expone una API HTTP que recibe las solicitudes, valida los parámetros y aplica las configuraciones correspondientes.
+
+### Gestión del firmware
+
+El firmware gestiona:
+
+- Inicialización y configuración de la red Wi-Fi.
+- Servidor HTTP y API JSON.
+- Autenticación y sesiones.
+- Programación de tareas mediante RTC.
+- Control de actuadores y canales PWM.
+- Persistencia de configuración mediante NVS.
+- Actualización OTA local.
+
+### Backend
+
+El proyecto contempla una arquitectura backend basada en FastAPI y PostgreSQL, orientada a ampliar las capacidades del sistema mediante autenticación, provisión y telemetría.
+
+Esta infraestructura se desarrolla de manera independiente al controlador local, de modo que las funciones esenciales de automatización no dependan de su disponibilidad.
+
+Los detalles de arquitectura y las decisiones de ingeniería se encuentran en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+---
+
+## Estado del proyecto
+
+SmartPlant se encuentra en desarrollo evolutivo. El firmware basado en Arduino-ESP32 constituye actualmente la implementación estable, mientras que la versión ESP-IDF se desarrolla en paralelo como migración.
+
+### Estado general
+
+| Funcionalidad | Estado |
+|:---|:---|
+| Portal web local | Implementado |
+| API HTTP / JSON | Implementado |
+| Automatización de iluminación | Implementado |
+| Control PWM de canales LED | Implementado |
+| Automatización de riego | Implementado |
+| Automatización de ventilación | Implementado |
+| Scheduling mediante RTC | Implementado |
+| Gestión de sesiones | Implementado |
+| Seguridad del portal (contraseña con hash, reset restringido al AP y límite de intentos de login) | Implementado |
+| Wi-Fi AP+STA | Implementado |
+| OTA local | Implementado, pendiente de probar en hardware |
+| Backend: autenticación y provisión | Implementado |
+| Telemetría | En desarrollo |
+| Migración a ESP-IDF | En desarrollo |
+| OTA segura mediante TLS | Planeado |
+| Medición ambiental | Planeado |
+
+> Los estados anteriores son un resumen orientativo. La evidencia y el nivel de verificación de cada capacidad se documentan individualmente en `docs/ROADMAP.md`.
+
+### Próximas etapas
+
+- Completar la migración del firmware a ESP-IDF.
+- Incorporar telemetría y comunicación con el backend.
+- Integrar mediciones de temperatura y humedad.
+- Desarrollar actualizaciones OTA seguras mediante TLS.
+
+El estado detallado, incluyendo las categorías *verificado*, *verificado en hardware*, *escrito sin probar*, *en curso* y *planeado*, se mantiene en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+---
+
+## Estructura del repositorio
+
+```text
 .
-├── ESP32_controller/   # Firmware ESTABLE (Arduino-ESP32): sketch en producción
-├── firmware/           # Firmware en MIGRACIÓN a ESP-IDF (solo en la rama esp-idf-migration)
-├── HTML/               # Portal: fuente, artefactos generados, scripts y paletas
-├── ESP32_Board/        # Diseño de la tarjeta (KiCad)
-├── pythonServer/       # Backend: FastAPI + Alembic + Docker
-├── docs/               # Documentación técnica (ARCHITECTURE, FIRMWARE, API-device, HARDWARE, BACKEND, ROADMAP)
+├── ESP32_controller/   # Firmware estable (Arduino-ESP32)
+├── firmware/           # Migración a ESP-IDF
+├── HTML/               # Portal web, fuentes y scripts
+├── ESP32_Board/        # Diseño de la tarjeta (en actualización)
+├── pythonServer/       # Backend FastAPI + Alembic + Docker
+├── docs/               # Documentación técnica
 ├── README.md
 └── README.en.md
 ```
 
-<div align="justify">
+### Organización de los firmwares
 
-**Dos bases de firmware.** `ESP32_controller/` es el firmware **estable** (Arduino-ESP32), el que se flashea hoy, en la rama `main`. `firmware/` es la **migración a ESP-IDF** en curso (solo en la rama `esp-idf-migration`), que usa el estable como especificación de referencia y lo reemplazará al alcanzar paridad. El portal, el backend, el hardware y la documentación son **comunes** a ambas: se editan en `main` y se llevan a la otra rama con `git merge`. El detalle de esta convención y del flujo de trabajo está en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y [`docs/ROADMAP.md`](docs/ROADMAP.md).
+El repositorio mantiene dos implementaciones del firmware:
 
-</div>
+**`ESP32_controller/` — Firmware estable**
 
+Implementación basada en Arduino-ESP32, ubicada en la rama `main`. Es la versión funcional de referencia y la utilizada actualmente para flashear el dispositivo.
 
-## DOCUMENTACIÓN
+**`firmware/` — Migración a ESP-IDF**
 
-<div align="justify">
+Implementación en desarrollo, ubicada exclusivamente en la rama `esp-idf-migration`.
 
-Toda la documentación técnica vive en **[`docs/`](docs/README.md)**:
+Esta versión utiliza el firmware estable como especificación de referencia y busca alcanzar paridad funcional antes de sustituirlo.
 
-- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — diseño técnico y **decisiones de ingeniería**: trade-offs, máquina de estados del portal, convención de regeneración del portal.
-- **[docs/FIRMWARE.md](docs/FIRMWARE.md)** — comportamiento del firmware: arranque y red, scheduling, RTC, sesión, Wi-Fi del usuario, OTA y diferencias entre las versiones Arduino-ESP32 y ESP-IDF.
-- **[docs/API-device.md](docs/API-device.md)** — referencia completa de la API HTTP: rutas, payloads, validaciones, errores y ejemplos con `curl`.
-- **[docs/HARDWARE.md](docs/HARDWARE.md)** — arquitectura de la tarjeta: pines, alimentación, interfaces de actuadores, RTC, conexiones, seguridad eléctrica y lista de materiales.
-- **[docs/BACKEND.md](docs/BACKEND.md)** — diseño del backend (FastAPI + Postgres/Timescale + MQTT + S3): modelo de datos y contratos de API.
-- **[docs/ROADMAP.md](docs/ROADMAP.md)** — **estado del proyecto** (qué funciona hoy) y plan de migración del firmware a ESP-IDF por fases.
-- **[pythonServer/README.md](pythonServer/README.md)** — cómo levantar el backend local.
+El portal web, backend, hardware y documentación son componentes compartidos. Los cambios realizados en estos directorios se integran entre ambas ramas mediante `git merge`.
 
-</div>
+La convención de ramas y el flujo de trabajo se describen en `docs/ARCHITECTURE.md` y `docs/ROADMAP.md`.
 
+---
 
-<div align="center">
+## Documentación
 
-**SmartPlant v1.0** · Firmware embebido + portal captivo para cultivo IoT
+La documentación técnica está organizada en el directorio [`docs/`](docs/README.md).
 
-</div>
+| Documento | Contenido |
+|:---|:---|
+| [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arquitectura general, decisiones de ingeniería y máquina de estados del portal. |
+| [`FIRMWARE.md`](docs/FIRMWARE.md) | Arranque, scheduling, RTC, sesiones, Wi-Fi y OTA. |
+| [`API-device.md`](docs/API-device.md) | Referencia de la API HTTP, rutas, payloads, validaciones y errores. |
+| [`HARDWARE.md`](docs/HARDWARE.md) | Esquemáticos, pines, alimentación, conexiones, seguridad eléctrica y BOM. |
+| [`BACKEND.md`](docs/BACKEND.md) | Arquitectura backend, modelo de datos y contratos de API. |
+| [`ROADMAP.md`](docs/ROADMAP.md) | Estado verificable del proyecto y plan de migración. |
+| [`pythonServer/README.md`](pythonServer/README.md) | Instrucciones para levantar el backend localmente. |
+
+---
+
+**SmartPlant v1.0**
+
+*Controlador embebido y portal web local para sistemas de cultivo IoT.*
