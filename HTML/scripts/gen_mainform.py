@@ -115,6 +115,41 @@ def to_byte_array_header(data: bytes) -> str:
     )
 
 
+def check_i18n(html: str) -> bool:
+    """Comprueba la paridad de los diccionarios del portal: mismas claves en es y en,
+    y las mismas {marcas} en cada texto. Extrae el bloque entre los marcadores
+    `// I18N:BEGIN` y `// I18N:END` y lo evalúa con node. Sin node, solo avisa."""
+    import re
+    import shutil
+    import subprocess
+    m = re.search(r"// I18N:BEGIN\n(.*?)// I18N:END", html, re.S)
+    if not m:
+        return True
+    node = shutil.which("node")
+    if not node:
+        print("AVISO: node no está disponible; no se comprobó la paridad de idiomas.", file=sys.stderr)
+        return True
+    programa = m.group(1) + """
+const marcas = (s) => (s.match(/\\{\\w+\\}/g) || []).sort().join(",");
+const es = I18N.es, en = I18N.en, fallos = [];
+for (const k of Object.keys(es)) {
+    if (!(k in en)) fallos.push("falta en 'en': " + k);
+    else if (marcas(es[k]) !== marcas(en[k])) fallos.push("marcas distintas: " + k);
+}
+for (const k of Object.keys(en)) if (!(k in es)) fallos.push("falta en 'es': " + k);
+console.log(JSON.stringify(fallos));
+"""
+    r = subprocess.run([node, "-e", programa], capture_output=True, text=True)
+    if r.returncode != 0:
+        print("No se pudo evaluar el diccionario i18n:\n" + r.stderr, file=sys.stderr)
+        return False
+    import json
+    fallos = json.loads(r.stdout.strip() or "[]")
+    for f in fallos:
+        print("i18n: " + f, file=sys.stderr)
+    return not fallos
+
+
 def main() -> int:
     dev = "--dev" in sys.argv[1:]
     src = SRC_DEV if dev else SRC_ESTABLE
@@ -123,6 +158,9 @@ def main() -> int:
         print(f"No se encontró {src}", file=sys.stderr)
         return 1
     html = src.read_text(encoding="utf-8")
+    if not check_i18n(html):
+        print("Abortado: los diccionarios de idioma no coinciden.", file=sys.stderr)
+        return 1
     cleaned = strip_full_line_comments(html)
     raw = cleaned.encode("utf-8")
     # mtime=0 para que el .gz sea DETERMINISTA (mismo HTML -> mismos bytes), y no
