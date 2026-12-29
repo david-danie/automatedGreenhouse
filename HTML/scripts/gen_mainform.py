@@ -145,6 +145,15 @@ console.log(JSON.stringify(fallos));
         return False
     import json
     fallos = json.loads(r.stdout.strip() or "[]")
+    # Claves usadas en el HTML (data-i18n*) y en el JS (t("clave")) deben existir.
+    usadas = set(re.findall(r'data-i18n(?:-aria|-html)?="([^"]+)"', html))
+    usadas |= set(re.findall(r'\bt\("([^"]+)"', html))
+    claves = subprocess.run([node, "-e", m.group(1) + "\nconsole.log(JSON.stringify(Object.keys(I18N.es)));"],
+                            capture_output=True, text=True)
+    existentes = set(json.loads(claves.stdout.strip() or "[]"))
+    for k in sorted(usadas - existentes):
+        if not k.endswith("."):          # t("freq." + h) y similares se construyen en ejecución
+            fallos.append("clave usada y no definida: " + k)
     for f in fallos:
         print("i18n: " + f, file=sys.stderr)
     return not fallos
