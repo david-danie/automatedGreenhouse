@@ -954,11 +954,11 @@
 
         <!-- ============================ WELCOME ============================ -->
         <section id="view-welcome" class="view" hidden>
-            <p>Este dispositivo es nuevo y todavía no tiene un usuario.</p>
-            <p>Crea un usuario para proteger la configuración de tu cultivo.</p>
+            <p data-i18n="welcome.p1">Este dispositivo es nuevo y todavía no tiene un usuario.</p>
+            <p data-i18n="welcome.p2">Crea un usuario para proteger la configuración de tu cultivo.</p>
             <div class="actions">
-                <button type="button" class="primary" id="btnGoRegister">Crear usuario</button>
-                <button type="button" class="secondary" id="btnWelcomeExit">Salir</button>
+                <button type="button" class="primary" id="btnGoRegister" data-i18n="welcome.create">Crear usuario</button>
+                <button type="button" class="secondary" id="btnWelcomeExit" data-i18n="welcome.exit">Salir</button>
             </div>
         </section>
 
@@ -966,19 +966,19 @@
         <section id="view-credentials" class="view" hidden>
             <form id="formCredentials" novalidate>
                 <div class="field">
-                    <label for="user">Usuario</label>
+                    <label for="user" data-i18n="cred.user">Usuario</label>
                     <input type="text" id="user" name="user" autocomplete="off" maxlength="32" required>
                 </div>
                 <div class="field">
-                    <label for="pass">Contraseña</label>
+                    <label for="pass" data-i18n="cred.pass">Contraseña</label>
                     <div class="input-wrap">
                         <input type="password" id="pass" name="pass" autocomplete="current-password" maxlength="64" required>
-                        <button type="button" class="toggle-password" id="btnTogglePass" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                        <button type="button" class="toggle-password" id="btnTogglePass" aria-label="Mostrar contraseña" data-i18n-aria="cred.showPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
                     </div>
                 </div>
                 <div class="actions">
-                    <button type="submit" class="primary" id="btnCredentials">Continuar</button>
-                    <button type="button" class="secondary" id="btnCredentialsBack">Volver</button>
+                    <button type="submit" class="primary" id="btnCredentials" data-i18n="cred.continue">Continuar</button>
+                    <button type="button" class="secondary" id="btnCredentialsBack" data-i18n="common.back">Volver</button>
                 </div>
             </form>
         </section>
@@ -1106,34 +1106,34 @@
                          sección: el label del campo ya lo explica (evita doble
                          encabezado en secciones de un solo campo). -->
                     <div class="field">
-                        <label for="enable">Sistema activo</label>
+                        <label for="enable" data-i18n="edit.active">Sistema activo</label>
                         <input type="checkbox" id="enable" name="enable">
                     </div>
                 </div>
 
                 <div class="dash-block">
                     <div class="field">
-                        <label for="planta">Nombre de la planta</label>
+                        <label for="planta" data-i18n="edit.plantName">Nombre de la planta</label>
                         <input type="text" id="planta" name="planta" maxlength="20" autocomplete="off" required>
                     </div>
                 </div>
 
                 <div class="dash-block">
-                    <h3>Fotoperiodo</h3>
+                    <h3 data-i18n="dash.photoperiod">Fotoperiodo</h3>
                     <div class="field-row">
                         <div class="field">
-                            <label for="fpOn">Prendido (hr)</label>
+                            <label for="fpOn" data-i18n="edit.on">Prendido (hr)</label>
                             <input type="number" id="fpOn" name="fpOn" min="0" max="23" step="1" placeholder="0–23" required>
                         </div>
                         <div class="field">
-                            <label for="fpOff">Apagado (hr)</label>
+                            <label for="fpOff" data-i18n="edit.off">Apagado (hr)</label>
                             <input type="number" id="fpOff" name="fpOff" min="0" max="23" step="1" placeholder="0–23" required>
                         </div>
                     </div>
                 </div>
 
                 <div class="dash-block">
-                    <h3>Espectros de luz</h3>
+                    <h3 data-i18n="edit.spectra">Espectros de luz</h3>
                     <!-- Jerarquía: la LÁMPARA es el control PRINCIPAL (ON/OFF,
                          salida digital en el firmware): sirve con cualquier lámpara
                          de cultivo que se maneje con un control ON/OFF. El azul y el
@@ -1146,17 +1146,17 @@
                         <div class="field">
                             <!-- La lámpara es una salida ON/OFF en el firmware (no PWM):
                                  por eso es un interruptor y no un deslizador. -->
-                            <label for="lampara">Lámpara</label>
+                            <label for="lampara" data-i18n="dash.lamp">Lámpara</label>
                             <input type="checkbox" id="lampara" name="lampara">
                         </div>
                         <details class="spectrum-advanced">
-                            <summary>Espectro avanzado (opcional)</summary>
+                            <summary data-i18n="edit.advanced">Espectro avanzado (opcional)</summary>
                             <div class="field">
-                                <label for="ledAzul">Azul: <output id="ledAzulOut">0</output>%</label>
+                                <label for="ledAzul"><span data-i18n="dash.blue">Azul</span>: <output id="ledAzulOut">0</output>%</label>
                                 <input type="range" id="ledAzul" name="ledAzul" min="0" max="100" step="5" value="50">
                             </div>
                             <div class="field">
-                                <label for="ledRojo">Rojo: <output id="ledRojoOut">0</output>%</label>
+                                <label for="ledRojo"><span data-i18n="dash.red">Rojo</span>: <output id="ledRojoOut">0</output>%</label>
                                 <input type="range" id="ledRojo" name="ledRojo" min="0" max="100" step="5" value="50">
                             </div>
                         </details>
@@ -1164,39 +1164,39 @@
                 </div>
 
                 <div class="dash-block">
-                    <h3>Riego</h3>
+                    <h3 data-i18n="dash.irrigation">Riego</h3>
                     <div class="field-row">
                         <div class="field">
-                            <label for="irrH">Frecuencia</label>
+                            <label for="irrH" data-i18n="edit.frequency">Frecuencia</label>
                             <select id="irrH" name="irrH" required></select>
                         </div>
                         <div class="field">
-                            <label for="irrM">Duración (minutos)</label>
+                            <label for="irrM" data-i18n="edit.duration">Duración (minutos)</label>
                             <input type="number" id="irrM" name="irrM" min="0" max="59" step="1" placeholder="0–59" required>
                         </div>
                     </div>
                 </div>
 
                 <div class="dash-block">
-                    <h3>Ventilación</h3>
+                    <h3 data-i18n="dash.ventilation">Ventilación</h3>
                     <div class="field-row">
                         <div class="field">
-                            <label for="ventH">Frecuencia</label>
+                            <label for="ventH" data-i18n="edit.frequency">Frecuencia</label>
                             <select id="ventH" name="ventH" required></select>
                         </div>
                         <div class="field">
-                            <label for="ventM">Duración (minutos)</label>
+                            <label for="ventM" data-i18n="edit.duration">Duración (minutos)</label>
                             <input type="number" id="ventM" name="ventM" min="0" max="59" step="1" placeholder="0–59" required>
                         </div>
                     </div>
                 </div>
 
                 <div class="actions">
-                    <button type="submit" class="primary" id="btnSaveParams">Guardar</button>
-                    <button type="button" class="secondary" id="btnEditBack">Cancelar</button>
+                    <button type="submit" class="primary" id="btnSaveParams" data-i18n="edit.save">Guardar</button>
+                    <button type="button" class="secondary" id="btnEditBack" data-i18n="common.cancel">Cancelar</button>
                 </div>
                 <div class="crop-reset">
-                    <button type="button" id="btnNewCrop">Reiniciar parámetros</button>
+                    <button type="button" id="btnNewCrop" data-i18n="edit.resetCrop">Reiniciar parámetros</button>
                 </div>
             </form>
         </section>
@@ -1205,16 +1205,16 @@
         <section id="view-wifi" class="view" hidden>
             <form id="formWifi" novalidate>
                 <div class="field">
-                    <label for="ssid">Red</label>
+                    <label for="ssid" data-i18n="wifi.network">Red</label>
                     <select id="ssid" name="ssid" required></select>
                 </div>
                 <div class="field">
-                    <label for="wifiPass">Contraseña</label>
+                    <label for="wifiPass" data-i18n="cred.pass">Contraseña</label>
                     <div class="input-wrap">
                         <input type="password" id="wifiPass" name="pass" maxlength="63" autocomplete="off">
-                        <button type="button" class="toggle-password" id="btnToggleWifiPass" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                        <button type="button" class="toggle-password" id="btnToggleWifiPass" aria-label="Mostrar contraseña" data-i18n-aria="cred.showPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
                     </div>
-                    <small>Déjala vacía si la red es abierta.</small>
+                    <small data-i18n="wifi.openHint">Déjala vacía si la red es abierta.</small>
                 </div>
                 <!-- Buscar redes: parte del flujo del formulario, centrado y arriba
                      de Conectar. Botón de ícono (refresh) con etiqueta accesible. -->
@@ -1225,12 +1225,12 @@
                             <polyline points="1 20 1 14 7 14"></polyline>
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                         </svg>
-                        <span>Buscar redes</span>
+                        <span data-i18n="wifi.search">Buscar redes</span>
                     </button>
                 </div>
                 <div class="actions">
-                    <button type="submit" class="primary" id="btnWifiConnect">Conectar</button>
-                    <button type="button" class="secondary" id="btnWifiBack">Volver</button>
+                    <button type="submit" class="primary" id="btnWifiConnect" data-i18n="wifi.connect">Conectar</button>
+                    <button type="button" class="secondary" id="btnWifiBack" data-i18n="common.back">Volver</button>
                 </div>
             </form>
         </section>
@@ -1238,12 +1238,12 @@
         <!-- =============================== OTA ============================= -->
         <section id="view-ota" class="view" hidden>
             <details class="help">
-                <summary>Antes de actualizar</summary>
-                <p>
+                <summary data-i18n="ota.before">Antes de actualizar</summary>
+                <p data-i18n-html="ota.help1">
                     Sube únicamente un archivo <code>.bin</code> compilado para este equipo.
                     Un archivo incorrecto puede dejarlo inservible.
                 </p>
-                <p>
+                <p data-i18n-html="ota.help2">
                     Durante la instalación el equipo se reiniciará y la red «SmartPlant» se
                     caerá por unos segundos: tendrás que volver a conectarte. No cierres esta
                     ventana ni apagues el equipo mientras la barra avanza.
@@ -1252,12 +1252,12 @@
 
             <form id="formOta" novalidate>
                 <div class="field">
-                    <label for="otaFile">Archivo de firmware (.bin)</label>
+                    <label for="otaFile" data-i18n="ota.file">Archivo de firmware (.bin)</label>
                     <input type="file" id="otaFile" name="firmware" accept=".bin" required>
                 </div>
                 <div class="actions">
-                    <button type="submit" class="primary" id="btnOtaUpload">Subir e instalar</button>
-                    <button type="button" class="secondary" id="btnOtaBack">Volver</button>
+                    <button type="submit" class="primary" id="btnOtaUpload" data-i18n="ota.upload">Subir e instalar</button>
+                    <button type="button" class="secondary" id="btnOtaBack" data-i18n="common.back">Volver</button>
                 </div>
             </form>
         </section>
@@ -1265,19 +1265,19 @@
         <!-- ============================ FLASHING =========================== -->
         <!-- Estado BLOQUEANTE: no hay botones de salida a propósito. -->
         <section id="view-flashing" class="view" hidden>
-            <h2>Instalando firmware</h2>
-            <p>No cierres esta ventana ni apagues el equipo.</p>
+            <h2 data-i18n="flash.title">Instalando firmware</h2>
+            <p data-i18n="flash.warn">No cierres esta ventana ni apagues el equipo.</p>
             <progress id="otaProgress" max="100" value="0"></progress>
             <p><span id="otaPercent">0</span>%</p>
-            <p id="otaStage">Subiendo…</p>
+            <p id="otaStage" data-i18n="flash.uploading">Subiendo…</p>
         </section>
 
         <!-- ============================== EXIT ============================= -->
         <section id="view-exit" class="view" hidden>
-            <h2 id="exitTitle">Hasta luego</h2>
+            <h2 id="exitTitle" data-i18n="exit.title">Hasta luego</h2>
             <p id="exitText"></p>
             <div class="actions">
-                <button type="button" class="secondary" id="btnExitBack" hidden>Volver al inicio</button>
+                <button type="button" class="secondary" id="btnExitBack" hidden data-i18n="exit.back">Volver al inicio</button>
             </div>
         </section>
     </main>
@@ -1355,6 +1355,112 @@
                 "freq.72": "Cada 3 días", "freq.168": "Una vez por semana",
                 "freq.everyHr": "Cada <strong>{h}</strong> hr", "freq.everyDays": "Cada <strong>{d}</strong> días",
                 "freq.during": " durante <strong>{m}</strong> min",
+                "title.welcome": "Bienvenido",
+                "title.register": "Crea tu usuario",
+                "title.auth": "Inicia sesión",
+                "title.edit": "Editar parámetros",
+                "title.wifi": "Conexión a Internet",
+                "title.ota": "Actualizar firmware",
+                "title.flashing": "Instalando",
+                "title.exit": "Sesión finalizada",
+                "common.back": "Volver",
+                "common.cancel": "Cancelar",
+                "msg.commError": "Error de comunicación con el dispositivo.",
+                "msg.opFailed": "No se pudo completar la operación.",
+                "msg.cannotQuery": "No se pudo consultar el dispositivo. Intenta de nuevo.",
+                "msg.cannotRead": "No se pudo leer la configuración del dispositivo. Recarga la página.",
+                "msg.sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
+                "msg.cannotConnect": "No se pudo conectar con el dispositivo.",
+                "msg.checkFields": "Revisa los campos marcados.",
+                "welcome.p1": "Este dispositivo es nuevo y todavía no tiene un usuario.",
+                "welcome.p2": "Crea un usuario para proteger la configuración de tu cultivo.",
+                "welcome.create": "Crear usuario",
+                "welcome.exit": "Salir",
+                "cred.user": "Usuario",
+                "cred.pass": "Contraseña",
+                "cred.showPass": "Mostrar contraseña",
+                "cred.hidePass": "Ocultar contraseña",
+                "cred.continue": "Continuar",
+                "cred.register": "Registrar",
+                "cred.registering": "Registrando…",
+                "cred.verifying": "Verificando…",
+                "cred.userLen": "El usuario debe tener entre 4 y 32 caracteres.",
+                "cred.passLen": "La contraseña debe tener entre 8 y 64 caracteres.",
+                "cred.userChars": "El usuario solo admite letras, números y (_-.@!#$%&*?+=).",
+                "cred.passChars": "La contraseña solo admite letras, números y (_-.@!#$%&*?+=).",
+                "cred.userRepeat": "El usuario no puede repetir un carácter más de 3 veces seguidas.",
+                "cred.passRepeat": "La contraseña no puede repetir un carácter más de 3 veces seguidas.",
+                "edit.active": "Sistema activo",
+                "edit.plantName": "Nombre de la planta",
+                "edit.on": "Prendido (hr)",
+                "edit.off": "Apagado (hr)",
+                "edit.spectra": "Espectros de luz",
+                "edit.advanced": "Espectro avanzado (opcional)",
+                "edit.frequency": "Frecuencia",
+                "edit.duration": "Duración (minutos)",
+                "edit.save": "Guardar",
+                "edit.resetCrop": "Reiniciar parámetros",
+                "edit.saving": "Guardando…",
+                "edit.saved": "Parámetros actualizados.",
+                "edit.saveFailed": "No se pudieron guardar los parámetros.",
+                "edit.sessionExpired": "Tu sesión expiró. Inicia sesión y vuelve a pulsar Guardar; tus cambios siguen en el formulario.",
+                "edit.plantRequired": "El nombre de la planta es obligatorio.",
+                "edit.plantLen": "La planta debe tener entre 3 y 20 caracteres.",
+                "edit.plantChars": "La planta solo admite letras, números, espacios y (_-.@!#$%&*?+=).",
+                "edit.plantSpaces": "La planta no puede tener espacios repetidos.",
+                "edit.plantDigits": "La planta no puede ser solo números.",
+                "edit.plantRepeat": "La planta no puede repetir un carácter más de 3 veces seguidas.",
+                "edit.hourOn": "La hora de prendido debe ser un entero entre 0 y 23.",
+                "edit.hourOff": "La hora de apagado debe ser un entero entre 0 y 23.",
+                "edit.hoursEqual": "Las horas de prendido y apagado no pueden ser iguales.",
+                "edit.irrDurRange": "La duración del riego debe estar entre 0 y 59 minutos.",
+                "edit.ventDurRange": "La duración de la ventilación debe estar entre 0 y 59 minutos.",
+                "edit.irrFreq": "Selecciona una frecuencia de riego válida.",
+                "edit.ventFreq": "Selecciona una frecuencia de ventilación válida.",
+                "edit.irrDurMin": "Con el riego activo la duración debe ser de al menos 1 minuto (o elige la frecuencia «Apagado»).",
+                "edit.ventDurMin": "Con la ventilación activa la duración debe ser de al menos 1 minuto (o elige la frecuencia «Apagado»).",
+                "edit.blueRange": "El espectro azul debe estar entre 0 y 100 %.",
+                "edit.redRange": "El espectro rojo debe estar entre 0 y 100 %.",
+                "crop.confirm": "¿Iniciar un cultivo nuevo?\n\nSe borrarán el nombre, el conteo de días y los parámetros.\nTu usuario y la red Wi-Fi se conservan.",
+                "crop.restarting": "Reiniciando…",
+                "crop.done": "Cultivo reiniciado.",
+                "crop.failed": "No se pudo reiniciar el cultivo.",
+                "wifi.network": "Red",
+                "wifi.openHint": "Déjala vacía si la red es abierta.",
+                "wifi.search": "Buscar redes",
+                "wifi.connect": "Conectar",
+                "wifi.searching": "Buscando redes…",
+                "wifi.scanSlow": "El escaneo está tardando demasiado. Intenta de nuevo.",
+                "wifi.noNetworks": "No se encontraron redes. Intenta buscar de nuevo.",
+                "wifi.scanFailed": "No se pudo escanear. Intenta de nuevo.",
+                "wifi.ssidLen": "El nombre de la red debe tener entre 1 y 32 caracteres.",
+                "wifi.passLen": "La contraseña Wi-Fi debe tener entre 8 y 63 caracteres (o estar vacía si la red es abierta).",
+                "wifi.connecting": "Conectando…",
+                "wifi.connectingTo": "Conectando a {ssid}…",
+                "wifi.startFailed": "No se pudo iniciar la conexión.",
+                "wifi.connectFailed": "No se pudo conectar. Revisa la contraseña e intenta de nuevo.",
+                "ota.before": "Antes de actualizar",
+                "ota.help1": "Sube únicamente un archivo <code>.bin</code> compilado para este equipo. Un archivo incorrecto puede dejarlo inservible.",
+                "ota.help2": "Durante la instalación el equipo se reiniciará y la red «SmartPlant» se caerá por unos segundos: tendrás que volver a conectarte. No cierres esta ventana ni apagues el equipo mientras la barra avanza.",
+                "ota.file": "Archivo de firmware (.bin)",
+                "ota.upload": "Subir e instalar",
+                "ota.chooseFile": "Elige un archivo .bin.",
+                "ota.badExt": "El archivo debe tener extensión .bin.",
+                "flash.title": "Instalando firmware",
+                "flash.warn": "No cierres esta ventana ni apagues el equipo.",
+                "flash.uploading": "Subiendo…",
+                "flash.writing": "Escribiendo en el equipo…",
+                "flash.sessionExpired": "Tu sesión expiró antes de instalar. Inicia sesión y reintenta.",
+                "flash.doneTitle": "Actualización instalada",
+                "flash.doneText": "El equipo se está reiniciando con el firmware nuevo. La red SmartPlant se caerá unos segundos: vuelve a conectarte y recarga el portal.",
+                "flash.failed": "No se pudo instalar el firmware.",
+                "flash.lost": "Se perdió la comunicación durante la subida. El equipo conserva el firmware anterior.",
+                "exit.title": "Hasta luego",
+                "exit.back": "Volver al inicio",
+                "exit.text": "Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.",
+                "exit.restartingTitle": "Reiniciando",
+                "exit.resetDone": "Se restauró el equipo.",
+                "exit.resetTail": " La red SmartPlant se caerá; vuelve a conectarte para configurarlo de nuevo.",
                 "lang.otherLabel": "EN", "lang.switchAria": "Cambiar a inglés"
             },
             en: {
@@ -1379,6 +1485,112 @@
                 "freq.72": "Every 3 days", "freq.168": "Once a week",
                 "freq.everyHr": "Every <strong>{h}</strong> h", "freq.everyDays": "Every <strong>{d}</strong> days",
                 "freq.during": " for <strong>{m}</strong> min",
+                "title.welcome": "Welcome",
+                "title.register": "Create your user",
+                "title.auth": "Sign in",
+                "title.edit": "Edit parameters",
+                "title.wifi": "Internet connection",
+                "title.ota": "Update firmware",
+                "title.flashing": "Installing",
+                "title.exit": "Session ended",
+                "common.back": "Back",
+                "common.cancel": "Cancel",
+                "msg.commError": "Communication error with the device.",
+                "msg.opFailed": "The operation could not be completed.",
+                "msg.cannotQuery": "Could not query the device. Try again.",
+                "msg.cannotRead": "Could not read the device settings. Reload the page.",
+                "msg.sessionExpired": "Your session expired. Sign in again.",
+                "msg.cannotConnect": "Could not connect to the device.",
+                "msg.checkFields": "Check the marked fields.",
+                "welcome.p1": "This device is new and has no user yet.",
+                "welcome.p2": "Create a user to protect your crop settings.",
+                "welcome.create": "Create user",
+                "welcome.exit": "Exit",
+                "cred.user": "User",
+                "cred.pass": "Password",
+                "cred.showPass": "Show password",
+                "cred.hidePass": "Hide password",
+                "cred.continue": "Continue",
+                "cred.register": "Register",
+                "cred.registering": "Registering…",
+                "cred.verifying": "Verifying…",
+                "cred.userLen": "The user must be 4 to 32 characters long.",
+                "cred.passLen": "The password must be 8 to 64 characters long.",
+                "cred.userChars": "The user only accepts letters, numbers and (_-.@!#$%&*?+=).",
+                "cred.passChars": "The password only accepts letters, numbers and (_-.@!#$%&*?+=).",
+                "cred.userRepeat": "The user cannot repeat a character more than 3 times in a row.",
+                "cred.passRepeat": "The password cannot repeat a character more than 3 times in a row.",
+                "edit.active": "System active",
+                "edit.plantName": "Plant name",
+                "edit.on": "On (h)",
+                "edit.off": "Off (h)",
+                "edit.spectra": "Light spectra",
+                "edit.advanced": "Advanced spectrum (optional)",
+                "edit.frequency": "Frequency",
+                "edit.duration": "Duration (minutes)",
+                "edit.save": "Save",
+                "edit.resetCrop": "Reset parameters",
+                "edit.saving": "Saving…",
+                "edit.saved": "Parameters updated.",
+                "edit.saveFailed": "The parameters could not be saved.",
+                "edit.sessionExpired": "Your session expired. Sign in and press Save again; your changes are still in the form.",
+                "edit.plantRequired": "The plant name is required.",
+                "edit.plantLen": "The plant name must be 3 to 20 characters long.",
+                "edit.plantChars": "The plant name only accepts letters, numbers, spaces and (_-.@!#$%&*?+=).",
+                "edit.plantSpaces": "The plant name cannot have repeated spaces.",
+                "edit.plantDigits": "The plant name cannot be only numbers.",
+                "edit.plantRepeat": "The plant name cannot repeat a character more than 3 times in a row.",
+                "edit.hourOn": "The on hour must be an integer between 0 and 23.",
+                "edit.hourOff": "The off hour must be an integer between 0 and 23.",
+                "edit.hoursEqual": "The on and off hours cannot be equal.",
+                "edit.irrDurRange": "The irrigation duration must be between 0 and 59 minutes.",
+                "edit.ventDurRange": "The ventilation duration must be between 0 and 59 minutes.",
+                "edit.irrFreq": "Select a valid irrigation frequency.",
+                "edit.ventFreq": "Select a valid ventilation frequency.",
+                "edit.irrDurMin": "With irrigation on, the duration must be at least 1 minute (or choose the frequency “Off”).",
+                "edit.ventDurMin": "With ventilation on, the duration must be at least 1 minute (or choose the frequency “Off”).",
+                "edit.blueRange": "The blue spectrum must be between 0 and 100 %.",
+                "edit.redRange": "The red spectrum must be between 0 and 100 %.",
+                "crop.confirm": "Start a new crop?\n\nThe name, the day count and the parameters will be erased.\nYour user and the Wi-Fi network are kept.",
+                "crop.restarting": "Restarting…",
+                "crop.done": "Crop restarted.",
+                "crop.failed": "The crop could not be restarted.",
+                "wifi.network": "Network",
+                "wifi.openHint": "Leave it empty if the network is open.",
+                "wifi.search": "Search networks",
+                "wifi.connect": "Connect",
+                "wifi.searching": "Searching networks…",
+                "wifi.scanSlow": "The scan is taking too long. Try again.",
+                "wifi.noNetworks": "No networks found. Try searching again.",
+                "wifi.scanFailed": "The scan failed. Try again.",
+                "wifi.ssidLen": "The network name must be 1 to 32 characters long.",
+                "wifi.passLen": "The Wi-Fi password must be 8 to 63 characters long (or empty if the network is open).",
+                "wifi.connecting": "Connecting…",
+                "wifi.connectingTo": "Connecting to {ssid}…",
+                "wifi.startFailed": "The connection could not be started.",
+                "wifi.connectFailed": "Could not connect. Check the password and try again.",
+                "ota.before": "Before updating",
+                "ota.help1": "Upload only a <code>.bin</code> file built for this device. A wrong file can make it unusable.",
+                "ota.help2": "During installation the device will restart and the “SmartPlant” network will drop for a few seconds: you will have to reconnect. Do not close this window or power off the device while the bar advances.",
+                "ota.file": "Firmware file (.bin)",
+                "ota.upload": "Upload and install",
+                "ota.chooseFile": "Choose a .bin file.",
+                "ota.badExt": "The file must have a .bin extension.",
+                "flash.title": "Installing firmware",
+                "flash.warn": "Do not close this window or power off the device.",
+                "flash.uploading": "Uploading…",
+                "flash.writing": "Writing to the device…",
+                "flash.sessionExpired": "Your session expired before installing. Sign in and try again.",
+                "flash.doneTitle": "Update installed",
+                "flash.doneText": "The device is restarting with the new firmware. The SmartPlant network will drop for a few seconds: reconnect and reload the portal.",
+                "flash.failed": "The firmware could not be installed.",
+                "flash.lost": "Communication was lost during the upload. The device keeps its previous firmware.",
+                "exit.title": "See you soon",
+                "exit.back": "Back to start",
+                "exit.text": "You can now close this window and disconnect from the SmartPlant network.",
+                "exit.restartingTitle": "Restarting",
+                "exit.resetDone": "The device was restored.",
+                "exit.resetTail": " The SmartPlant network will drop; reconnect to set it up again.",
                 "lang.otherLabel": "ES", "lang.switchAria": "Switch to Spanish"
             }
         };
@@ -1404,6 +1616,7 @@
             document.documentElement.lang = lang;
             for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
             for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
+            for (const el of document.querySelectorAll("[data-i18n-html]")) el.innerHTML = t(el.dataset.i18nHtml);
             const btn = document.getElementById("btnLang");
             if (btn) {
                 btn.textContent = t("lang.otherLabel");
@@ -1457,22 +1670,10 @@
             exit: "view-exit"
         };
 
-        const TITLE_OF = {
-            welcome: "Bienvenido",
-            register: "Crea tu usuario",
-            auth: "Inicia sesión",
-            view: "Tu cultivo 🌱",
-            edit: "Editar parámetros",
-            wifi: "Conexión a Internet",
-            ota: "Actualizar firmware",
-            flashing: "Instalando",
-            exit: "Sesión finalizada"
-        };
-
         const $ = (id) => document.getElementById(id);
 
-        // Título de cada vista. Fase 1: solo el del dashboard está traducido.
-        const tituloDe = (est) => est === "view" ? t("title.view") : (TITLE_OF[est] || "SmartPlant");
+        // Título de cada vista (claves "title.<estado>" del diccionario).
+        const tituloDe = (est) => t("title." + est);
 
         // Cambia el idioma y repinta lo que depende de él.
         function setLang(siguiente) {
@@ -1506,7 +1707,7 @@
             // El bloque de credenciales se reusa: ajusta textos y el botón
             // "Volver" (en el alta inicial no hay dashboard al que regresar).
             if (nuevo === "register" || nuevo === "auth") {
-                $("btnCredentials").textContent = nuevo === "register" ? "Registrar" : "Continuar";
+                $("btnCredentials").textContent = nuevo === "register" ? t("cred.register") : t("cred.continue");
                 $("btnCredentialsBack").hidden = (nuevo === "register");
             }
 
@@ -1631,12 +1832,12 @@
 
         function validarCredenciales(user, pass) {
             const e = [];
-            if (user.length < 4 || user.length > 32) e.push({ f: "user", m: "El usuario debe tener entre 4 y 32 caracteres." });
-            if (pass.length < 8 || pass.length > 64) e.push({ f: "pass", m: "La contraseña debe tener entre 8 y 64 caracteres." });
-            if (!isValidReadableString(user, false)) e.push({ f: "user", m: "El usuario solo admite letras, números y (_-.@!#$%&*?+=)." });
-            if (!isValidReadableString(pass, false)) e.push({ f: "pass", m: "La contraseña solo admite letras, números y (_-.@!#$%&*?+=)." });
-            if (hasTooManyRepeatedChars(user)) e.push({ f: "user", m: "El usuario no puede repetir un carácter más de 3 veces seguidas." });
-            if (hasTooManyRepeatedChars(pass)) e.push({ f: "pass", m: "La contraseña no puede repetir un carácter más de 3 veces seguidas." });
+            if (user.length < 4 || user.length > 32) e.push({ f: "user", m: t("cred.userLen") });
+            if (pass.length < 8 || pass.length > 64) e.push({ f: "pass", m: t("cred.passLen") });
+            if (!isValidReadableString(user, false)) e.push({ f: "user", m: t("cred.userChars") });
+            if (!isValidReadableString(pass, false)) e.push({ f: "pass", m: t("cred.passChars") });
+            if (hasTooManyRepeatedChars(user)) e.push({ f: "user", m: t("cred.userRepeat") });
+            if (hasTooManyRepeatedChars(pass)) e.push({ f: "pass", m: t("cred.passRepeat") });
             return e;
         }
 
@@ -1653,34 +1854,34 @@
             const ledRojo = $("ledRojo").value.trim();
 
             if (planta === "") {
-                e.push({ f: "planta", m: "El nombre de la planta es obligatorio." });
+                e.push({ f: "planta", m: t("edit.plantRequired") });
             } else {
-                if (planta.length < 3 || planta.length > 20) e.push({ f: "planta", m: "La planta debe tener entre 3 y 20 caracteres." });
-                if (!isValidReadableString(planta, true)) e.push({ f: "planta", m: "La planta solo admite letras, números, espacios y (_-.@!#$%&*?+=)." });
-                if (/\s{2,}/.test(planta)) e.push({ f: "planta", m: "La planta no puede tener espacios repetidos." });
-                if (/^\d+$/.test(planta)) e.push({ f: "planta", m: "La planta no puede ser solo números." });
-                if (hasTooManyRepeatedChars(planta)) e.push({ f: "planta", m: "La planta no puede repetir un carácter más de 3 veces seguidas." });
+                if (planta.length < 3 || planta.length > 20) e.push({ f: "planta", m: t("edit.plantLen") });
+                if (!isValidReadableString(planta, true)) e.push({ f: "planta", m: t("edit.plantChars") });
+                if (/\s{2,}/.test(planta)) e.push({ f: "planta", m: t("edit.plantSpaces") });
+                if (/^\d+$/.test(planta)) e.push({ f: "planta", m: t("edit.plantDigits") });
+                if (hasTooManyRepeatedChars(planta)) e.push({ f: "planta", m: t("edit.plantRepeat") });
             }
 
-            if (!isStrictInteger(fpOn) || Number(fpOn) > 23) e.push({ f: "fpOn", m: "La hora de prendido debe ser un entero entre 0 y 23." });
-            if (!isStrictInteger(fpOff) || Number(fpOff) > 23) e.push({ f: "fpOff", m: "La hora de apagado debe ser un entero entre 0 y 23." });
+            if (!isStrictInteger(fpOn) || Number(fpOn) > 23) e.push({ f: "fpOn", m: t("edit.hourOn") });
+            if (!isStrictInteger(fpOff) || Number(fpOff) > 23) e.push({ f: "fpOff", m: t("edit.hourOff") });
             if (isStrictInteger(fpOn) && isStrictInteger(fpOff) && Number(fpOn) === Number(fpOff)) {
-                e.push({ f: "fpOn", m: "Las horas de prendido y apagado no pueden ser iguales." });
-                e.push({ f: "fpOff", m: "Las horas de prendido y apagado no pueden ser iguales." });
+                e.push({ f: "fpOn", m: t("edit.hoursEqual") });
+                e.push({ f: "fpOff", m: t("edit.hoursEqual") });
             }
 
-            if (!isStrictInteger(irrM) || Number(irrM) > 59) e.push({ f: "irrM", m: "La duración del riego debe estar entre 0 y 59 minutos." });
-            if (!isStrictInteger(ventM) || Number(ventM) > 59) e.push({ f: "ventM", m: "La duración de la ventilación debe estar entre 0 y 59 minutos." });
-            if (!isStrictInteger(irrH) || !VALID_FREQUENCIES.includes(Number(irrH))) e.push({ f: "irrH", m: "Selecciona una frecuencia de riego válida." });
-            if (!isStrictInteger(ventH) || !VALID_FREQUENCIES.includes(Number(ventH))) e.push({ f: "ventH", m: "Selecciona una frecuencia de ventilación válida." });
+            if (!isStrictInteger(irrM) || Number(irrM) > 59) e.push({ f: "irrM", m: t("edit.irrDurRange") });
+            if (!isStrictInteger(ventM) || Number(ventM) > 59) e.push({ f: "ventM", m: t("edit.ventDurRange") });
+            if (!isStrictInteger(irrH) || !VALID_FREQUENCIES.includes(Number(irrH))) e.push({ f: "irrH", m: t("edit.irrFreq") });
+            if (!isStrictInteger(ventH) || !VALID_FREQUENCIES.includes(Number(ventH))) e.push({ f: "ventH", m: t("edit.ventFreq") });
             // Coherencia frecuencia/duración: con frecuencia activa y duración 0 el
             // equipo nunca encendería (el firmware exige minuto < duración), pero se
             // vería "configurado". Para desactivar existe la frecuencia "Apagado".
-            if (Number(irrH) > 0 && Number(irrM) === 0) e.push({ f: "irrM", m: "Con el riego activo la duración debe ser de al menos 1 minuto (o elige la frecuencia «Apagado»)." });
-            if (Number(ventH) > 0 && Number(ventM) === 0) e.push({ f: "ventM", m: "Con la ventilación activa la duración debe ser de al menos 1 minuto (o elige la frecuencia «Apagado»)." });
+            if (Number(irrH) > 0 && Number(irrM) === 0) e.push({ f: "irrM", m: t("edit.irrDurMin") });
+            if (Number(ventH) > 0 && Number(ventM) === 0) e.push({ f: "ventM", m: t("edit.ventDurMin") });
 
-            if (!isStrictInteger(ledAzul) || Number(ledAzul) > 100) e.push({ f: "ledAzul", m: "El espectro azul debe estar entre 0 y 100 %." });
-            if (!isStrictInteger(ledRojo) || Number(ledRojo) > 100) e.push({ f: "ledRojo", m: "El espectro rojo debe estar entre 0 y 100 %." });
+            if (!isStrictInteger(ledAzul) || Number(ledAzul) > 100) e.push({ f: "ledAzul", m: t("edit.blueRange") });
+            if (!isStrictInteger(ledRojo) || Number(ledRojo) > 100) e.push({ f: "ledRojo", m: t("edit.redRange") });
 
             return e;
         }
@@ -1825,7 +2026,7 @@
             try {
                 await obtenerParams();
             } catch (e) {
-                showMsg(false, "No se pudo consultar el dispositivo. Intenta de nuevo.");
+                showMsg(false, t("msg.cannotQuery"));
                 return;
             }
             pendingIntent = intent;
@@ -1866,7 +2067,7 @@
             // setEstado limpia el banner al cambiar de vista, así que el mensaje
             // se muestra DESPUÉS de entrar a la vista de auth.
             setEstado("auth");
-            showMsg(false, mensaje || "Tu sesión expiró. Vuelve a iniciar sesión.");
+            showMsg(false, mensaje || t("msg.sessionExpired"));
         }
 
         /* =====================================================================
@@ -1878,7 +2079,7 @@
             try {
                 await obtenerParams();
             } catch (e) {
-                showMsg(false, "No se pudo leer la configuración del dispositivo. Recarga la página.");
+                showMsg(false, t("msg.cannotRead"));
                 return;
             }
             if (params.hasRegisteredUser === false) {
@@ -1912,7 +2113,7 @@
                 const visible = input.type === "text";
                 input.type = visible ? "password" : "text";
                 btn.innerHTML = visible ? EYE_ICON : EYE_OFF_ICON;
-                btn.setAttribute("aria-label", visible ? "Mostrar contraseña" : "Ocultar contraseña");
+                btn.setAttribute("aria-label", visible ? t("cred.showPass") : t("cred.hidePass"));
             });
         }
         conectarTogglePassword("btnTogglePass", "pass");
@@ -1938,7 +2139,7 @@
             // Acción destructiva: se confirma antes. No es un reset de fábrica
             // —conserva usuario y Wi-Fi— y el texto lo dice para que nadie crea que
             // va a perder el acceso al equipo.
-            if (!confirm("¿Iniciar un cultivo nuevo?\n\nSe borrarán el nombre, el conteo de días y los parámetros.\nTu usuario y la red Wi-Fi se conservan.")) return;
+            if (!confirm(t("crop.confirm"))) return;
             const token = getToken();
             // Igual que el resto de flujos: la sesión caída va a la compuerta, que
             // recuerda el destino y devuelve al usuario aquí tras re-autenticarse.
@@ -1946,7 +2147,7 @@
             const btn = $("btnNewCrop");
             const textoOriginal = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "Reiniciando…";
+            btn.textContent = t("crop.restarting");
             try {
                 const res = await fetch(NEW_CROP_ENDPOINT, {
                     method: "POST",
@@ -1956,8 +2157,8 @@
                 const json = await res.json();
                 if (res.status === 401) { sesionInvalida(json.message, "edit", true); return; }
                 const ok = res.ok && json.status === true;
-                if (ok) mostrarToast(true, json.message || "Cultivo reiniciado.");
-                else showMsg(false, json.message || "No se pudo reiniciar el cultivo.");
+                if (ok) mostrarToast(true, json.message || t("crop.done"));
+                else showMsg(false, json.message || t("crop.failed"));
                 if (ok) {
                     // Refresca y vuelve al dashboard, que mostrará el cultivo sin
                     // nombre y el conteo de días en blanco.
@@ -1967,7 +2168,7 @@
                     setEstado("view");
                 }
             } catch (e) {
-                showMsg(false, "No se pudo conectar con el dispositivo.");
+                showMsg(false, t("msg.cannotConnect"));
             } finally {
                 btn.disabled = false;
                 btn.textContent = textoOriginal;
@@ -2000,7 +2201,7 @@
                 const errores = validarCredenciales(user, pass);
                 if (errores.length) {
                     pintarErroresCampos(errores);
-                    showMsg(false, "Revisa los campos marcados.");
+                    showMsg(false, t("msg.checkFields"));
                     return;
                 }
             }
@@ -2008,7 +2209,7 @@
             const btn = $("btnCredentials");
             const textoOriginal = btn.textContent;
             btn.disabled = true;
-            btn.textContent = esRegistro ? "Registrando…" : "Verificando…";
+            btn.textContent = esRegistro ? t("cred.registering") : t("cred.verifying");
 
             let json;
             try {
@@ -2019,11 +2220,11 @@
                 });
                 json = await res.json();
                 if (!res.ok || !json.status) {
-                    showMsg(false, json.message || "No se pudo completar la operación.");
+                    showMsg(false, json.message || t("msg.opFailed"));
                     return;
                 }
             } catch (e) {
-                showMsg(false, "Error de comunicación con el dispositivo.");
+                showMsg(false, t("msg.commError"));
                 return;
             } finally {
                 btn.disabled = false;
@@ -2035,8 +2236,8 @@
 
             if (esReset) {
                 clearToken();
-                irAExit("Reiniciando", (json.message || "Se restauró el equipo.") +
-                    " La red SmartPlant se caerá; vuelve a conectarte para configurarlo de nuevo.", false);
+                irAExit(t("exit.restartingTitle"), (json.message || t("exit.resetDone")) +
+                    t("exit.resetTail"), false);
                 return;
             }
 
@@ -2070,7 +2271,7 @@
                     if (adv) adv.open = true;
                 }
                 pintarErroresCampos(errores);
-                showMsg(false, "Revisa los campos marcados.");
+                showMsg(false, t("msg.checkFields"));
                 return;
             }
 
@@ -2100,7 +2301,7 @@
 
             const btn = $("btnSaveParams");
             btn.disabled = true;
-            btn.textContent = "Guardando…";
+            btn.textContent = t("edit.saving");
             try {
                 const res = await fetch(PARAMS_SAVE_ENDPOINT, {
                     method: "POST",
@@ -2112,23 +2313,23 @@
                 if (res.status === 401) {
                     // El tercer argumento conserva lo escrito: el usuario vuelve al
                     // formulario con sus cambios intactos y solo tiene que reintentar.
-                    sesionInvalida("Tu sesión expiró. Inicia sesión y vuelve a pulsar Guardar; tus cambios siguen en el formulario.", "edit", true);
+                    sesionInvalida(t("edit.sessionExpired"), "edit", true);
                     return;
                 }
                 if (!res.ok || !json.status) {
-                    showMsg(false, json.message || "No se pudieron guardar los parámetros.");
+                    showMsg(false, json.message || t("edit.saveFailed"));
                     return;
                 }
 
-                mostrarToast(true, json.message || "Parámetros actualizados.");
+                mostrarToast(true, json.message || t("edit.saved"));
                 await obtenerParams();
                 pintarDashboard();
                 setEstado("view");
             } catch (e) {
-                showMsg(false, "Error de comunicación con el dispositivo.");
+                showMsg(false, t("msg.commError"));
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Guardar";
+                btn.textContent = t("edit.save");
             }
         });
 
@@ -2151,7 +2352,7 @@
             sel.innerHTML = "";
             const buscando = document.createElement("option");
             buscando.value = "";
-            buscando.textContent = "Buscando redes…";
+            buscando.textContent = t("wifi.searching");
             buscando.disabled = true;
             buscando.selected = true;
             sel.appendChild(buscando);
@@ -2172,12 +2373,12 @@
                     await new Promise((r) => setTimeout(r, INTERVALO_MS));
                 }
                 if (json && json.scanning === true) {
-                    showMsg(false, "El escaneo está tardando demasiado. Intenta de nuevo.");
+                    showMsg(false, t("wifi.scanSlow"));
                     return;
                 }
                 const redes = (json && json.networks) || [];
                 if (!redes.length) {
-                    showMsg(false, "No se encontraron redes. Intenta buscar de nuevo.");
+                    showMsg(false, t("wifi.noNetworks"));
                     return;
                 }
                 // Se llena el <select> con las redes escaneadas: texto = SSID +
@@ -2193,7 +2394,7 @@
                 }
                 ajustarPassPorRed();   // sincroniza la contraseña con la 1ª red
             } catch (e) {
-                if (esVigente()) showMsg(false, "No se pudo escanear. Intenta de nuevo.");
+                if (esVigente()) showMsg(false, t("wifi.scanFailed"));
             } finally {
                 if (esVigente()) {
                     btnRescan.disabled = false;
@@ -2225,17 +2426,17 @@
             const pass = $("wifiPass").disabled ? "" : $("wifiPass").value;
 
             if (ssid.length === 0 || ssid.length > 32) {
-                showMsg(false, "El nombre de la red debe tener entre 1 y 32 caracteres.");
+                showMsg(false, t("wifi.ssidLen"));
                 return;
             }
             if (pass.length !== 0 && (pass.length < 8 || pass.length > 63)) {
-                showMsg(false, "La contraseña Wi-Fi debe tener entre 8 y 63 caracteres (o estar vacía si la red es abierta).");
+                showMsg(false, t("wifi.passLen"));
                 return;
             }
 
             const btn = $("btnWifiConnect");
             btn.disabled = true;
-            btn.textContent = "Conectando…";
+            btn.textContent = t("wifi.connecting");
             try {
                 const res = await fetch(WIFI_SAVE_ENDPOINT, {
                     method: "POST",
@@ -2246,14 +2447,14 @@
 
                 if (res.status === 401) { sesionInvalida(json.message, "wifi"); return; }
                 if (!res.ok || !json.status) {
-                    showMsg(false, json.message || "No se pudo iniciar la conexión.");
+                    showMsg(false, json.message || t("wifi.startFailed"));
                     return;
                 }
 
                 // El POST solo ARRANCA el intento (no bloquea el portal): el
-                // resultado se confirma consultando /getparams. "Conectando…" es
+                // resultado se confirma consultando /getparams. t("wifi.connecting") es
                 // un progreso que debe PERSISTIR durante la espera -> banner.
-                showMsg(true, "Conectando a " + ssid + "…");
+                showMsg(true, t("wifi.connectingTo", { ssid }));
                 const ok = await esperarConexion();
                 if (ok) {
                     // Éxito: confirmación efímera (toast) y limpiamos el banner de
@@ -2263,13 +2464,13 @@
                     pintarDashboard();
                     setEstado("view");
                 } else {
-                    showMsg(false, "No se pudo conectar. Revisa la contraseña e intenta de nuevo.");
+                    showMsg(false, t("wifi.connectFailed"));
                 }
             } catch (e) {
-                showMsg(false, "Error de comunicación con el dispositivo.");
+                showMsg(false, t("msg.commError"));
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Conectar";
+                btn.textContent = t("wifi.connect");
             }
         });
 
@@ -2297,9 +2498,9 @@
             clearMsg();
 
             const archivo = $("otaFile").files[0];
-            if (!archivo) { showMsg(false, "Elige un archivo .bin."); return; }
+            if (!archivo) { showMsg(false, t("ota.chooseFile")); return; }
             if (!archivo.name.toLowerCase().endsWith(".bin")) {
-                showMsg(false, "El archivo debe tener extensión .bin.");
+                showMsg(false, t("ota.badExt"));
                 return;
             }
 
@@ -2316,28 +2517,26 @@
             setEstado("flashing");
             $("otaProgress").value = 0;
             $("otaPercent").textContent = "0";
-            $("otaStage").textContent = "Subiendo…";
+            $("otaStage").textContent = t("flash.uploading");
 
             xhr.upload.addEventListener("progress", (e) => {
                 if (!e.lengthComputable) return;
                 const pct = Math.round((e.loaded / e.total) * 100);
                 $("otaProgress").value = pct;
                 $("otaPercent").textContent = String(pct);
-                if (pct >= 100) $("otaStage").textContent = "Escribiendo en el equipo…";
+                if (pct >= 100) $("otaStage").textContent = t("flash.writing");
             });
 
             xhr.addEventListener("load", () => {
                 if (xhr.status === 401) {
-                    sesionInvalida("Tu sesión expiró antes de instalar. Inicia sesión y reintenta.", "ota");
+                    sesionInvalida(t("flash.sessionExpired"), "ota");
                     return;
                 }
                 if (xhr.status >= 200 && xhr.status < 300) {
-                    irAExit("Actualización instalada",
-                        "El equipo se está reiniciando con el firmware nuevo. La red SmartPlant " +
-                        "se caerá unos segundos: vuelve a conectarte y recarga el portal.", false);
+                    irAExit(t("flash.doneTitle"), t("flash.doneText"), false);
                     return;
                 }
-                let mensaje = "No se pudo instalar el firmware.";
+                let mensaje = t("flash.failed");
                 try {
                     const json = JSON.parse(xhr.responseText);
                     if (json && json.message) mensaje = json.message;
@@ -2348,7 +2547,7 @@
 
             xhr.addEventListener("error", () => {
                 setEstado("ota");
-                showMsg(false, "Se perdió la comunicación durante la subida. El equipo conserva el firmware anterior.");
+                showMsg(false, t("flash.lost"));
             });
 
             xhr.send(cuerpo);
@@ -2367,13 +2566,13 @@
 
         async function salir() {
             clearToken();
-            let mensaje = "Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.";
+            let mensaje = t("exit.text");
             try {
                 const res = await fetch(EXIT_ENDPOINT, { headers: { "Accept": "application/json" } });
                 const json = await res.json();
                 if (json && json.message) mensaje = json.message;
             } catch (e) { /* da igual: la sesión local ya se limpió */ }
-            irAExit("Hasta luego", mensaje, true);
+            irAExit(t("exit.title"), mensaje, true);
         }
     </script>
 </body>
