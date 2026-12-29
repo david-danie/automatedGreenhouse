@@ -190,6 +190,19 @@
             text-align: center;
             opacity: .85;
         }
+        /* Selector de idioma: texto subrayado, sin caja; muestra el idioma al que cambia. */
+        #appFooter .lang-btn {
+            background: none;
+            border: 0;
+            padding: 4px 6px;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        #appFooter .lang-btn:hover,
+        #appFooter .lang-btn:focus-visible { color: var(--primary, #2e7d32); outline: none; }
         #card {
             width: 100%;
             max-width: 420px;
@@ -1159,24 +1172,24 @@
                 <div class="dash-cycle">
                     <div class="dash-cycle-item">
                         <span class="dash-cycle-num" id="dashSemana">—</span>
-                        <span class="dash-cycle-lbl">Semana</span>
+                        <span class="dash-cycle-lbl" data-i18n="dash.week">Semana</span>
                     </div>
                     <div class="dash-cycle-item">
                         <span class="dash-cycle-num" id="dashDia">—</span>
-                        <span class="dash-cycle-lbl">Día</span>
+                        <span class="dash-cycle-lbl" data-i18n="dash.day">Día</span>
                     </div>
                 </div>
             </div>
 
             <div class="dash-block">
-                <h3>Fotoperiodo</h3>
+                <h3 data-i18n="dash.photoperiod">Fotoperiodo</h3>
                 <div class="dash-card">
-                    <p class="dash-phrase"><strong id="dashLuzH">—</strong> hr luz y <strong id="dashOscH">—</strong> hr oscuridad</p>
+                    <p class="dash-phrase" id="dashFoto">—</p>
                 </div>
             </div>
 
             <div class="dash-block">
-                <h3>Espectros</h3>
+                <h3 data-i18n="dash.spectra">Espectros</h3>
                 <div class="dash-card">
                     <div class="dash-spectrum">
                         <div class="dash-spectrum-col">
@@ -1184,35 +1197,35 @@
                                 <span class="dash-dot is-lamp"></span>
                                 <span class="dash-stat-value"><strong id="dashLamp">—</strong></span>
                             </span>
-                            <span class="dash-stat-label">Lámpara</span>
+                            <span class="dash-stat-label" data-i18n="dash.lamp">Lámpara</span>
                         </div>
                         <div class="dash-spectrum-col">
                             <span class="dash-spectrum-top">
                                 <span class="dash-dot is-blue"></span>
                                 <span class="dash-stat-value"><strong id="dashLedA">—</strong></span>
                             </span>
-                            <span class="dash-stat-label">Azul</span>
+                            <span class="dash-stat-label" data-i18n="dash.blue">Azul</span>
                         </div>
                         <div class="dash-spectrum-col">
                             <span class="dash-spectrum-top">
                                 <span class="dash-dot is-red"></span>
                                 <span class="dash-stat-value"><strong id="dashLedR">—</strong></span>
                             </span>
-                            <span class="dash-stat-label">Rojo</span>
+                            <span class="dash-stat-label" data-i18n="dash.red">Rojo</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="dash-block">
-                <h3>Riego</h3>
+                <h3 data-i18n="dash.irrigation">Riego</h3>
                 <div class="dash-card">
                     <p class="dash-phrase" id="dashRiego">—</p>
                 </div>
             </div>
 
             <div class="dash-block">
-                <h3>Ventilación</h3>
+                <h3 data-i18n="dash.ventilation">Ventilación</h3>
                 <div class="dash-card">
                     <p class="dash-phrase" id="dashVent">—</p>
                 </div>
@@ -1226,13 +1239,13 @@
                  debajo del ícono. #wifiState se mantiene para reportar el estado
                  (lo actualiza actualizarDashboard()). Los SVG heredan el color con
                  currentColor y no pesan (trazos, sin relleno). -->
-            <nav class="dash-nav" aria-label="Acciones del cultivo">
-                <button type="button" class="nav-item" id="btnEdit" aria-label="Editar parámetros">
+            <nav class="dash-nav" aria-label="Acciones del cultivo" data-i18n-aria="nav.group">
+                <button type="button" class="nav-item" id="btnEdit" aria-label="Editar parámetros" data-i18n-aria="nav.editAria">
                     <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 20h9"></path>
                         <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                     </svg>
-                    <span class="nav-label">Editar</span>
+                    <span class="nav-label" data-i18n="nav.edit">Editar</span>
                 </button>
                 <button type="button" class="nav-item" id="btnWifi" aria-label="Conexión a Internet: sin conectar">
                     <svg class="nav-ico" id="wifiIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1244,21 +1257,21 @@
                     <span class="nav-label">Wi-Fi</span>
                     <span id="wifiState" hidden>sin conectar</span>
                 </button>
-                <button type="button" class="nav-item nav-item-ota" id="btnOta" aria-label="Actualizar firmware">
+                <button type="button" class="nav-item nav-item-ota" id="btnOta" aria-label="Actualizar firmware" data-i18n-aria="nav.otaAria">
                     <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>
                         <polyline points="8 17 12 21 16 17"></polyline>
                         <line x1="12" y1="12" x2="12" y2="21"></line>
                     </svg>
-                    <span class="nav-label">Firmware</span>
+                    <span class="nav-label" data-i18n="nav.firmware">Firmware</span>
                 </button>
-                <button type="button" class="nav-item" id="btnExit" aria-label="Salir">
+                <button type="button" class="nav-item" id="btnExit" aria-label="Salir" data-i18n-aria="nav.exitAria">
                     <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                         <polyline points="16 17 21 12 16 7"></polyline>
                         <line x1="21" y1="12" x2="9" y2="12"></line>
                     </svg>
-                    <span class="nav-label">Salir</span>
+                    <span class="nav-label" data-i18n="nav.exit">Salir</span>
                 </button>
             </nav>
         </section>
@@ -1451,7 +1464,7 @@
     <!-- Footer global (FUERA de la tarjeta): versión del firmware que reporta
          /getparams. Metadato del equipo, no de una vista concreta: por eso vive
          bajo la tarjeta y se ve en todas las pantallas, atenuado y sin caja. -->
-    <p id="appFooter">SmartPlant · <span id="fwVersion">—</span></p>
+    <p id="appFooter">SmartPlant · <span id="fwVersion">—</span> · <button type="button" class="lang-btn" id="btnLang" aria-label="Cambiar a inglés">EN</button></p>
 
     <script>
         "use strict";
@@ -1490,6 +1503,94 @@
         const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
         /* =====================================================================
+           Idioma (i18n)
+           Dos diccionarios (es/en) con las mismas claves: gen_mainform.py falla si
+           falta alguna o si un texto cambia sus {marcas}. El español es el texto
+           por defecto del HTML; el inglés se aplica al cargar o al cambiar de idioma.
+           Los textos con <strong> solo reciben números como parámetros.
+           Fase 1: dashboard. Pendiente: resto de vistas y mensajes del firmware.
+           ===================================================================== */
+        // I18N:BEGIN
+        const I18N = {
+            es: {
+                "dash.week": "Semana", "dash.day": "Día", "dash.photoperiod": "Fotoperiodo",
+                "dash.photoPhrase": "<strong>{luz}</strong> hr luz y <strong>{osc}</strong> hr oscuridad",
+                "dash.spectra": "Espectros", "dash.lamp": "Lámpara", "dash.blue": "Azul", "dash.red": "Rojo",
+                "dash.irrigation": "Riego", "dash.ventilation": "Ventilación",
+                "dash.unnamed": "Sin nombre", "dash.on": "Encendida", "dash.off": "Apagada",
+                "status.unconfigured": "Sin configurar", "status.inactive": "Inactivo",
+                "status.active": "Activo", "status.standby": "En espera",
+                "nav.group": "Acciones del cultivo", "nav.edit": "Editar", "nav.editAria": "Editar parámetros",
+                "nav.firmware": "Firmware", "nav.otaAria": "Actualizar firmware",
+                "nav.exit": "Salir", "nav.exitAria": "Salir",
+                "wifi.connectedTo": "conectado a {ssid}", "wifi.notConnected": "sin conectar",
+                "wifi.yourNetwork": "tu red",
+                "wifi.ariaConnected": "Conexión a Internet: conectado a {ssid}",
+                "wifi.ariaNot": "Conexión a Internet: sin conectar",
+                "title.view": "Tu cultivo 🌱",
+                "freq.0": "Apagado", "freq.1": "Cada hora", "freq.2": "Cada 2 horas", "freq.3": "Cada 3 horas",
+                "freq.4": "Cada 4 horas", "freq.6": "Cada 6 horas", "freq.8": "Cada 8 horas",
+                "freq.12": "Cada 12 horas", "freq.24": "Una vez al día", "freq.48": "Cada 2 días",
+                "freq.72": "Cada 3 días", "freq.168": "Una vez por semana",
+                "freq.everyHr": "Cada <strong>{h}</strong> hr", "freq.everyDays": "Cada <strong>{d}</strong> días",
+                "freq.during": " durante <strong>{m}</strong> min",
+                "lang.otherLabel": "EN", "lang.switchAria": "Cambiar a inglés"
+            },
+            en: {
+                "dash.week": "Week", "dash.day": "Day", "dash.photoperiod": "Photoperiod",
+                "dash.photoPhrase": "<strong>{luz}</strong> h light, <strong>{osc}</strong> h dark",
+                "dash.spectra": "Spectra", "dash.lamp": "Lamp", "dash.blue": "Blue", "dash.red": "Red",
+                "dash.irrigation": "Irrigation", "dash.ventilation": "Ventilation",
+                "dash.unnamed": "Unnamed", "dash.on": "On", "dash.off": "Off",
+                "status.unconfigured": "Not configured", "status.inactive": "Inactive",
+                "status.active": "Active", "status.standby": "Standby",
+                "nav.group": "Crop actions", "nav.edit": "Edit", "nav.editAria": "Edit parameters",
+                "nav.firmware": "Firmware", "nav.otaAria": "Update firmware",
+                "nav.exit": "Sign out", "nav.exitAria": "Sign out",
+                "wifi.connectedTo": "connected to {ssid}", "wifi.notConnected": "not connected",
+                "wifi.yourNetwork": "your network",
+                "wifi.ariaConnected": "Internet connection: connected to {ssid}",
+                "wifi.ariaNot": "Internet connection: not connected",
+                "title.view": "Your crop 🌱",
+                "freq.0": "Off", "freq.1": "Every hour", "freq.2": "Every 2 hours", "freq.3": "Every 3 hours",
+                "freq.4": "Every 4 hours", "freq.6": "Every 6 hours", "freq.8": "Every 8 hours",
+                "freq.12": "Every 12 hours", "freq.24": "Once a day", "freq.48": "Every 2 days",
+                "freq.72": "Every 3 days", "freq.168": "Once a week",
+                "freq.everyHr": "Every <strong>{h}</strong> h", "freq.everyDays": "Every <strong>{d}</strong> days",
+                "freq.during": " for <strong>{m}</strong> min",
+                "lang.otherLabel": "ES", "lang.switchAria": "Switch to Spanish"
+            }
+        };
+        // I18N:END
+
+        const LANG_KEY = "spLang";
+        let lang = (() => {
+            try {
+                const guardado = localStorage.getItem(LANG_KEY);
+                if (guardado === "es" || guardado === "en") return guardado;
+            } catch (e) { /* almacenamiento no disponible: se usa el idioma del navegador */ }
+            return (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+        })();
+
+        // Texto del idioma activo; si falta la clave cae al español y, en último caso, a la clave.
+        function t(key, vars) {
+            const raw = (I18N[lang] && I18N[lang][key]) ?? I18N.es[key] ?? key;
+            return vars ? raw.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? "")) : raw;
+        }
+
+        // Rellena los elementos marcados con data-i18n / data-i18n-aria y el botón de idioma.
+        function applyI18n() {
+            document.documentElement.lang = lang;
+            for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+            for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
+            const btn = document.getElementById("btnLang");
+            if (btn) {
+                btn.textContent = t("lang.otherLabel");
+                btn.setAttribute("aria-label", t("lang.switchAria"));
+            }
+        }
+
+        /* =====================================================================
            Estado en memoria
            ===================================================================== */
         let params = {};          // último /getparams
@@ -1501,14 +1602,8 @@
            validFrequencies de Constants.h: el front se alinea al firmware. */
         const VALID_FREQUENCIES = [0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168];
 
-        /* Etiquetas legibles: la llave es el INTERVALO en horas. */
-        const FREQ_LABELS = {
-            0: "Apagado",
-            1: "Cada hora", 2: "Cada 2 horas", 3: "Cada 3 horas",
-            4: "Cada 4 horas", 6: "Cada 6 horas", 8: "Cada 8 horas",
-            12: "Cada 12 horas", 24: "Una vez al día", 48: "Cada 2 días",
-            72: "Cada 3 días", 168: "Una vez por semana"
-        };
+        /* Etiqueta legible de un intervalo en horas (llave "freq.<horas>" del diccionario). */
+        const freqLabel = (h) => t("freq." + h);
 
         /* Frase del dashboard para riego/ventilación (formato "Cada N hr durante
            M min"). Solo los números van en <strong>. Casos: 0=Apagado (sin
@@ -1518,14 +1613,12 @@
         function fraseFrecuencia(hVal, mVal) {
             const h = Number(hVal), m = Number(mVal);
             if (!Number.isInteger(h)) return "—";
-            if (h === 0) return "Apagado";
-            const dur = Number.isInteger(m) ? ` durante <strong>${m}</strong> min` : "";
+            if (h === 0) return t("freq.0");
+            const dur = Number.isInteger(m) ? t("freq.during", { m }) : "";
             let freq;
-            if (h === 1) freq = "Cada hora";
-            else if (h < 24) freq = `Cada <strong>${h}</strong> hr`;
-            else if (h === 24) freq = "Una vez al día";
-            else if (h === 168) freq = "Una vez por semana";
-            else freq = `Cada <strong>${h / 24}</strong> días`;
+            if (h === 1 || h === 24 || h === 168) freq = t("freq." + h);
+            else if (h < 24) freq = t("freq.everyHr", { h });
+            else freq = t("freq.everyDays", { d: h / 24 });
             return freq + dur;
         }
 
@@ -1557,6 +1650,20 @@
 
         const $ = (id) => document.getElementById(id);
 
+        // Título de cada vista. Fase 1: solo el del dashboard está traducido.
+        const tituloDe = (est) => est === "view" ? t("title.view") : (TITLE_OF[est] || "SmartPlant");
+
+        // Cambia el idioma y repinta lo que depende de él.
+        function setLang(siguiente) {
+            if (siguiente !== "es" && siguiente !== "en") return;
+            lang = siguiente;
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* sin almacenamiento: vale para esta visita */ }
+            applyI18n();
+            poblarSelectsFrecuencia();
+            if (Object.keys(params).length) pintarDashboard();
+            $("title").textContent = tituloDe(estado);
+        }
+
         /* =====================================================================
            Utilidades de pantalla
            ===================================================================== */
@@ -1573,7 +1680,7 @@
             }
             const target = $(VIEW_OF[nuevo]);
             if (target) target.hidden = false;
-            $("title").textContent = TITLE_OF[nuevo] || "SmartPlant";
+            $("title").textContent = tituloDe(nuevo);
 
             // El bloque de credenciales se reusa: ajusta textos y el botón
             // "Volver" (en el alta inicial no hay dashboard al que regresar).
@@ -1781,7 +1888,7 @@
             // Si el campo no viene (firmware anterior) se asume hora buena.
             const horaOk = p.rtcValid !== false;
 
-            $("dashPlanta").textContent = p.planta || "Sin nombre";
+            $("dashPlanta").textContent = p.planta || t("dash.unnamed");
             // Cuatro estados, por prioridad: Sin configurar (aún no hay nombre de
             // planta: equipo nuevo o tras reiniciar parámetros; siempre está apagado),
             // Inactivo (apagado por el usuario), En espera (habilitado pero sin hora,
@@ -1790,8 +1897,8 @@
             // firmware también manda dia = 0 cuando el RTC no da hora fiable.
             const sinConfigurar = !p.planta;
             $("dashStatus").textContent = sinConfigurar
-                ? "Sin configurar"
-                : (!activo ? "Inactivo" : (horaOk ? "Activo" : "En espera"));
+                ? t("status.unconfigured")
+                : (!activo ? t("status.inactive") : (horaOk ? t("status.active") : t("status.standby")));
             $("dashStatus").classList.toggle("is-off", sinConfigurar || !activo || !horaOk);
             // Sin hora fiable la edad del cultivo no es calculable: el firmware manda
             // 0 y pintar "0" afirmaría algo falso.
@@ -1808,22 +1915,21 @@
             const fpOn = Number(p.fpOn), fpOff = Number(p.fpOff);
             if (Number.isInteger(fpOn) && Number.isInteger(fpOff) && fpOn !== fpOff) {
                 const luz = (fpOff - fpOn + 24) % 24;
-                $("dashLuzH").textContent = luz;
-                $("dashOscH").textContent = 24 - luz;
+                $("dashFoto").innerHTML = t("dash.photoPhrase", { luz, osc: 24 - luz });
             } else {
-                $("dashLuzH").textContent = "—";
-                $("dashOscH").textContent = "—";
+                $("dashFoto").textContent = "—";
             }
             $("dashLedA").textContent = (p.ledAzul ?? 0) + "%";
             $("dashLedR").textContent = (p.ledRojo ?? 0) + "%";
-            $("dashLamp").textContent = Number(p.lampara) > 0 ? "Encendida" : "Apagada";
+            $("dashLamp").textContent = Number(p.lampara) > 0 ? t("dash.on") : t("dash.off");
             $("dashRiego").innerHTML = fraseFrecuencia(p.irrH, p.irrM);
             $("dashVent").innerHTML = fraseFrecuencia(p.ventH, p.ventM);
 
             const conectado = p.wifiConnected === true;
+            const redWifi = p.wifiSsid || t("wifi.yourNetwork");
             $("wifiState").textContent = conectado
-                ? ("conectado a " + (p.wifiSsid || "tu red"))
-                : "sin conectar";
+                ? t("wifi.connectedTo", { ssid: redWifi })
+                : t("wifi.notConnected");
             // Refleja el estado en el color del propio ícono SVG y en el
             // aria-label del botón, ya que la etiqueta visible solo dice "Wi-Fi".
             const wifiIco = $("wifiIco");
@@ -1831,8 +1937,8 @@
             const btnWifi = $("btnWifi");
             if (btnWifi) btnWifi.setAttribute("aria-label",
                 conectado
-                    ? ("Conexión a Internet: conectado a " + (p.wifiSsid || "tu red"))
-                    : "Conexión a Internet: sin conectar");
+                    ? t("wifi.ariaConnected", { ssid: redWifi })
+                    : t("wifi.ariaNot"));
         }
 
         function llenarFormulario() {
@@ -1871,13 +1977,15 @@
         function poblarSelectsFrecuencia() {
             for (const id of ["irrH", "ventH"]) {
                 const sel = $(id);
+                const actual = sel.value;   // se conserva la selección al cambiar de idioma
                 sel.innerHTML = "";
                 for (const f of VALID_FREQUENCIES) {
                     const opt = document.createElement("option");
                     opt.value = String(f);
-                    opt.textContent = FREQ_LABELS[f];
+                    opt.textContent = freqLabel(f);
                     sel.appendChild(opt);
                 }
+                if (actual !== "") sel.value = actual;
             }
         }
 
@@ -1944,6 +2052,7 @@
            Arranque
            ===================================================================== */
         async function iniciar() {
+            applyI18n();
             poblarSelectsFrecuencia();
             try {
                 await obtenerParams();
@@ -1992,6 +2101,7 @@
         $("btnWifi").addEventListener("click", () => requireAuth("wifi"));
         $("btnOta").addEventListener("click", () => requireAuth("ota"));
         $("btnExit").addEventListener("click", () => salir());
+        $("btnLang").addEventListener("click", () => setLang(lang === "es" ? "en" : "es"));
 
         $("btnCredentialsBack").addEventListener("click", () => {
             clearMsg();
