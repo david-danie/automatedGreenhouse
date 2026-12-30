@@ -1104,94 +1104,94 @@ void Plant::printSystemData() {
 HttpResponse buildHttpResponse(requestStatus status) {
   switch (status) {
     case STATUS_OK:
-        return {200, "application/json", "{\"status\":true,\"message\":\"Parámetros actualizados correctamente.\"}"};
+        return {200, "application/json", "{\"status\":true,\"code\":\"STATUS_OK\",\"message\":\"Parámetros actualizados correctamente.\"}"};
     case HARD_RESET:
-        return {200, "application/json", "{\"status\":true,\"message\":\"Factory reset ejecutado.\"}"};
+        return {200, "application/json", "{\"status\":true,\"code\":\"HARD_RESET\",\"message\":\"Factory reset ejecutado.\"}"};
     case NEW_CROP_DONE:
-        return {200, "application/json", "{\"status\":true,\"message\":\"Cultivo reiniciado. Configura los parámetros del nuevo cultivo para comenzar.\"}"};
+        return {200, "application/json", "{\"status\":true,\"code\":\"NEW_CROP_DONE\",\"message\":\"Cultivo reiniciado. Configura los parámetros del nuevo cultivo para comenzar.\"}"};
     case RESET_REQUIRES_AP:
-        return {403, "application/json", "{\"status\":false,\"message\":\"El restablecimiento solo puede hacerse desde la red Wi-Fi del dispositivo. Conéctate a la red SmartPlant e inténtalo de nuevo.\"}"};
+        return {403, "application/json", "{\"status\":false,\"code\":\"RESET_REQUIRES_AP\",\"message\":\"El restablecimiento solo puede hacerse desde la red Wi-Fi del dispositivo. Conéctate a la red SmartPlant e inténtalo de nuevo.\"}"};
     case INVALID_JSON:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El formato de envío es inválido.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_JSON\",\"message\":\"El formato de envío es inválido.\"}"};
     case STORAGE_ERROR:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Los datos recibidos no se pudieron guardar.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"STORAGE_ERROR\",\"message\":\"Los datos recibidos no se pudieron guardar.\"}"};
     
     case MISSING_FIELDS: // ESPECIFICAR DE QUE CAMPO
-        return {400, "application/json", "{\"status\":false,\"message\":\"Campos requeridos faltantes.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"MISSING_FIELDS\",\"message\":\"Campos requeridos faltantes.\"}"};
 
     case MISSING_CREDENTIALS:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Los campos de usuario y contraseña son obligatorios.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"MISSING_CREDENTIALS\",\"message\":\"Los campos de usuario y contraseña son obligatorios.\"}"};
     case INVALID_USERNAME_LENGTH:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Longitud de usuario inválida (4-32 caracteres).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_USERNAME_LENGTH\",\"message\":\"Longitud de usuario inválida (4-32 caracteres).\"}"};
     case INVALID_USERPASS_LENGTH:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Longitud de contraseña inválida (8-64 caracteres).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_USERPASS_LENGTH\",\"message\":\"Longitud de contraseña inválida (8-64 caracteres).\"}"};
     case INVALID_USERNAME_CHARS: //
-        return {400, "application/json", "{\"status\":false,\"message\":\"El nombre de usuario solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_USERNAME_CHARS\",\"message\":\"El nombre de usuario solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
     case INVALID_USERPASS_CHARS: 
-        return {400, "application/json", "{\"status\":false,\"message\":\"La contraseña de usuario solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_USERPASS_CHARS\",\"message\":\"La contraseña de usuario solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
     case USERNAME_REPEATED_CHARS: //
-        return {400, "application/json", "{\"status\":false,\"message\":\"El nombre de usuario tiene un caracter repetido más de 3 veces.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"USERNAME_REPEATED_CHARS\",\"message\":\"El nombre de usuario tiene un caracter repetido más de 3 veces.\"}"};
     case USERPASS_REPEATED_CHARS: //
-        return {400, "application/json", "{\"status\":false,\"message\":\"La contraseña de usuario tiene un caracter repetido más de 3 veces.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"USERPASS_REPEATED_CHARS\",\"message\":\"La contraseña de usuario tiene un caracter repetido más de 3 veces.\"}"};
     case MISMATCH_CREDENTIALS: //
-        return {400, "application/json", "{\"status\":false,\"message\":\"Las credenciales enviadas no coinciden.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"MISMATCH_CREDENTIALS\",\"message\":\"Las credenciales enviadas no coinciden.\"}"};
     case TOO_MANY_ATTEMPTS:
-        return {429, "application/json", "{\"status\":false,\"message\":\"Demasiados intentos fallidos. Espera un momento antes de volver a intentarlo.\"}"};
+        return {429, "application/json", "{\"status\":false,\"code\":\"TOO_MANY_ATTEMPTS\",\"message\":\"Demasiados intentos fallidos. Espera un momento antes de volver a intentarlo.\"}"};
     case INVALID_SESSION:
-        return {401, "application/json", "{\"status\":false,\"message\":\"Tu sesión expiró. Vuelve a iniciar sesión.\"}"};
+        return {401, "application/json", "{\"status\":false,\"code\":\"INVALID_SESSION\",\"message\":\"Tu sesión expiró. Vuelve a iniciar sesión.\"}"};
 
     case MISSING_PLANTNAME_FIELD:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo planta es obligatorio.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"MISSING_PLANTNAME_FIELD\",\"message\":\"El campo planta es obligatorio.\"}"};
     case INVALID_PLANTNAME_LENGTH:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Longitud de planta inválida (3-20 caracteres).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_PLANTNAME_LENGTH\",\"message\":\"Longitud de planta inválida (3-20 caracteres).\"}"};
     case INVALID_PLANTNAME_CHARS: // ESPECIFICAR DE QUE CAMPO
-        return {400, "application/json", "{\"status\":false,\"message\":\"EL nombre de la planta solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_PLANTNAME_CHARS\",\"message\":\"EL nombre de la planta solo permite los caracteres (_-.@!#$%&*?+=).\"}"};
     case PLANTNAME_REPEATED_CHARS: //
-        return {400, "application/json", "{\"status\":false,\"message\":\"EL nombre de la planta tiene un caracter repetido más de 3 veces.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"PLANTNAME_REPEATED_CHARS\",\"message\":\"EL nombre de la planta tiene un caracter repetido más de 3 veces.\"}"};
     case PLANTNAME_REPEATED_SPACES:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El nombre de la planta no puede tener espacios consecutivos.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"PLANTNAME_REPEATED_SPACES\",\"message\":\"El nombre de la planta no puede tener espacios consecutivos.\"}"};
     case PLANTNAME_ONLY_DIGITS:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El nombre de la planta no puede ser solo números.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"PLANTNAME_ONLY_DIGITS\",\"message\":\"El nombre de la planta no puede ser solo números.\"}"};
 
 
     case INVALID_PHOTOPERIOD_TYPE:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Valor de fotoperiodo inválido (solamente enteros).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_PHOTOPERIOD_TYPE\",\"message\":\"Valor de fotoperiodo inválido (solamente enteros).\"}"};
     case INVALID_IRRIGATION_TYPE:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Valores de irrigación inválidos (frecuencia permitida y minutos 0-59).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_IRRIGATION_TYPE\",\"message\":\"Valores de irrigación inválidos (frecuencia permitida y minutos 0-59).\"}"};
     case INVALID_VENTILATION_TYPE:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Valores de ventilación inválidos (frecuencia permitida y minutos 0-59).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_VENTILATION_TYPE\",\"message\":\"Valores de ventilación inválidos (frecuencia permitida y minutos 0-59).\"}"};
     case INVALID_IRRIGATION_DURATION:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Con el riego activo la duración debe ser de al menos 1 minuto. Para desactivarlo, elige la frecuencia 'Apagado'.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_IRRIGATION_DURATION\",\"message\":\"Con el riego activo la duración debe ser de al menos 1 minuto. Para desactivarlo, elige la frecuencia 'Apagado'.\"}"};
     case INVALID_VENTILATION_DURATION:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Con la ventilación activa la duración debe ser de al menos 1 minuto. Para desactivarla, elige la frecuencia 'Apagado'.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_VENTILATION_DURATION\",\"message\":\"Con la ventilación activa la duración debe ser de al menos 1 minuto. Para desactivarla, elige la frecuencia 'Apagado'.\"}"};
     case INVALID_LED_VALUE:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Los espectros azul y rojo deben estar entre 0 y 100%.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_LED_VALUE\",\"message\":\"Los espectros azul y rojo deben estar entre 0 y 100%.\"}"};
     case INVALID_LAMP_VALUE:
-        return {400, "application/json", "{\"status\":false,\"message\":\"La lámpara solo acepta 0 (apagada) o 1 (encendida).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_LAMP_VALUE\",\"message\":\"La lámpara solo acepta 0 (apagada) o 1 (encendida).\"}"};
 
     case INVALID_SECOND_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo segundo debe ser un entero sin signo (0-59).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_SECOND_FORMAT\",\"message\":\"El campo segundo debe ser un entero sin signo (0-59).\"}"};
     case INVALID_MINUTE_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo minuto debe ser un entero sin signo (0-59).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_MINUTE_FORMAT\",\"message\":\"El campo minuto debe ser un entero sin signo (0-59).\"}"};
     case INVALID_HOUR_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo hora debe ser un entero sin signo (0-23).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_HOUR_FORMAT\",\"message\":\"El campo hora debe ser un entero sin signo (0-23).\"}"};
     case INVALID_WEEKDAY_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo dia de la semana debe ser un entero sin signo (1-7).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_WEEKDAY_FORMAT\",\"message\":\"El campo dia de la semana debe ser un entero sin signo (1-7).\"}"};
     case INVALID_DAY_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo dia debe ser un entero sin signo (1-31).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_DAY_FORMAT\",\"message\":\"El campo dia debe ser un entero sin signo (1-31).\"}"};
     case INVALID_MONTH_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo mes debe ser un entero sin signo (1-12).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_MONTH_FORMAT\",\"message\":\"El campo mes debe ser un entero sin signo (1-12).\"}"};
     case INVALID_YEAR_FORMAT:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El campo año debe ser un entero sin signo (0-99).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_YEAR_FORMAT\",\"message\":\"El campo año debe ser un entero sin signo (0-99).\"}"};
 
     case MISSING_WIFI_FIELDS:
-        return {400, "application/json", "{\"status\":false,\"message\":\"Falta la red Wi-Fi a configurar.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"MISSING_WIFI_FIELDS\",\"message\":\"Falta la red Wi-Fi a configurar.\"}"};
     case INVALID_SSID:
-        return {400, "application/json", "{\"status\":false,\"message\":\"El nombre de la red (SSID) es inválido (1-32 caracteres).\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_SSID\",\"message\":\"El nombre de la red (SSID) es inválido (1-32 caracteres).\"}"};
     case INVALID_WIFI_PASS:
-        return {400, "application/json", "{\"status\":false,\"message\":\"La contraseña Wi-Fi debe tener entre 8 y 63 caracteres.\"}"};
+        return {400, "application/json", "{\"status\":false,\"code\":\"INVALID_WIFI_PASS\",\"message\":\"La contraseña Wi-Fi debe tener entre 8 y 63 caracteres.\"}"};
 
     default:
-        return {500, "application/json", "{\"status\":false,\"message\":\"Error interno del sistema.\"}"};
+        return {500, "application/json", "{\"status\":false,\"code\":\"INTERNAL_ERROR\",\"message\":\"Error interno del sistema.\"}"};
   }
 }

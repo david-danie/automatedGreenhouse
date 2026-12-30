@@ -181,7 +181,7 @@ void handleUserCredentials() {
   if (status == STATUS_OK) {
     String token = planta.issueSessionToken();
     server.send(200, "application/json",
-                "{\"status\":true,\"message\":\"Usuario registrado.\",\"token\":\"" + token + "\"}");
+                "{\"status\":true,\"code\":\"USER_REGISTERED\",\"message\":\"Usuario registrado.\",\"token\":\"" + token + "\"}");
     return;
   }
 
@@ -218,7 +218,7 @@ void handleAuthUserCredentials() {
   if (status == STATUS_OK) {
     String token = planta.issueSessionToken();
     server.send(200, "application/json",
-                "{\"status\":true,\"message\":\"Acceso concedido.\",\"token\":\"" + token + "\"}");
+                "{\"status\":true,\"code\":\"LOGIN_OK\",\"message\":\"Acceso concedido.\",\"token\":\"" + token + "\"}");
     return;
   }
 
@@ -272,7 +272,7 @@ void handleExit() {
   // limpia su token en localStorage). Responde JSON {status, message} que el
   // front pinta en la pantalla de cierre.
   planta.clearSession();
-  server.send(200, "application/json", "{\"status\":true,\"message\":\"Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.\"}");
+  server.send(200, "application/json", "{\"status\":true,\"code\":\"LOGOUT\",\"message\":\"Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.\"}");
   Serial.println("*****  " + server.uri() + "  *****");
 }
 
@@ -388,19 +388,19 @@ void handleOtaUpdate() {
   // el portal reciba el mensaje sin esperar al pitido.
   if (otaHttpError == 401) {
     server.send(401, "application/json",
-                "{\"status\":false,\"message\":\"Tu sesión expiró. Inicia sesión y reintenta.\"}");
+                "{\"status\":false,\"code\":\"OTA_SESSION_EXPIRED\",\"message\":\"Tu sesión expiró. Inicia sesión y reintenta.\"}");
     planta.buzzerBeepSync(buzzerFail);  // error de autorización
     return;
   }
   if (otaHttpError == 403) {
     server.send(403, "application/json",
-                "{\"status\":false,\"message\":\"La actualización solo se permite desde la red del equipo (AP).\"}");
+                "{\"status\":false,\"code\":\"OTA_REQUIRES_AP\",\"message\":\"La actualización solo se permite desde la red del equipo (AP).\"}");
     planta.buzzerBeepSync(buzzerFail);  // error de autorización
     return;
   }
   if (otaHttpError != 0 || !Update.isFinished()) {
     server.send(500, "application/json",
-                "{\"status\":false,\"message\":\"No se pudo instalar el firmware. El equipo conserva el anterior.\"}");
+                "{\"status\":false,\"code\":\"OTA_FAILED\",\"message\":\"No se pudo instalar el firmware. El equipo conserva el anterior.\"}");
     planta.buzzerBeepSync(buzzerFail);  // fallo de instalación
     return;
   }
@@ -408,7 +408,7 @@ void handleOtaUpdate() {
   // Éxito: la imagen quedó escrita y validada en el slot inactivo. Respondemos y
   // reiniciamos; el bootloader arrancará el firmware nuevo.
   server.send(200, "application/json",
-              "{\"status\":true,\"message\":\"Firmware instalado. El equipo se reinicia.\"}");
+              "{\"status\":true,\"code\":\"OTA_OK\",\"message\":\"Firmware instalado. El equipo se reinicia.\"}");
   Serial.println("[OTA] Reiniciando al firmware nuevo…");
   planta.buzzerBeepSync(buzzerOk);       // 1 pitido largo = OTA OK, antes del reboot
   vTaskDelay(pdMS_TO_TICKS(400));        // completa ~1 s de margen tras responder

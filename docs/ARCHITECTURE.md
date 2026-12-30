@@ -319,6 +319,13 @@ El hardware principal contempla **una sola lámpara con control ON/OFF**, lo que
 
 ---
 
+## Idiomas (es/en)
+
+- El portal lleva dos diccionarios, `I18N.es` e `I18N.en`, dentro de `HTML/mainForm.html` (entre `// I18N:BEGIN` y `// I18N:END`). Los textos fijos usan `data-i18n*` y los dinámicos `t("clave")`.
+- El idioma sale de `localStorage` (`spLang`) o, si no hay, de `navigator.language`. El botón del pie lo cambia.
+- Las respuestas del equipo traen `code`. El portal busca `msg.<CODE>` en el diccionario y, si no existe, muestra `message` (en español). Los textos `es` de `msg.*` son los mismos que envía el firmware.
+- `gen_mainform.py` falla si `es` y `en` no tienen las mismas claves y marcas `{x}`, o si se usa una clave no definida.
+
 ## Reglas de validación (deben coincidir front ↔ firmware)
 Definidas en `Constants.h` y replicadas en JS dentro de `HTML/mainForm.html`
 (`isValidReadableString`, `hasTooManyRepeatedChars`, etc.).

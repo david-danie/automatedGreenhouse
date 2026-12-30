@@ -10,7 +10,7 @@ Rutas que expone el **ESP32-C3** desde el portal captivo (AP `SmartPlant`, servi
 
 ## Convenciones
 
-- Las respuestas de escritura usan el sobre `{"status": <bool>, "message": "<texto>"}`.
+- Las respuestas de escritura usan el sobre `{"status": <bool>, "code": "<CODIGO>", "message": "<texto>"}`. `message` está en español; `code` es estable e identifica el resultado (nombre de `requestStatus` en `Plant.cpp`, o `LOGIN_OK`, `LOGOUT`, `USER_REGISTERED`, `OTA_*` en el `.ino`). El portal traduce por `code` y usa `message` si no conoce el código.
 - Las respuestas de lectura (`/getparams`, `/wifiscan`) devuelven el objeto directo, sin sobre.
 - Los `POST` esperan body JSON con `Content-Type: application/json`.
 - Códigos: `200` éxito · `400` error de validación · `401` sesión inválida o expirada · `500` error interno.
@@ -152,7 +152,7 @@ Alta del usuario en el primer arranque. **No** reinicia.
 **Éxito:** guarda el usuario y **la contraseña derivada** en NVS (namespace `config`: `username`, `pwSalt`, `pwHash`), marca `hasRegisteredUser=1` (namespace `system`) y **devuelve un `token`** de sesión. La contraseña en claro nunca se persiste ni se conserva en RAM (ver [Contraseña de usuario](FIRMWARE.md#registro-y-autenticación)).
 
 ```json
-{ "status": true, "message": "Usuario registrado.", "token": "a1b2c3…" }
+{ "status": true, "code": "USER_REGISTERED", "message": "Usuario registrado.", "token": "a1b2c3…" }
 ```
 
 El registro **no** acepta el comando de factory reset.
@@ -191,7 +191,7 @@ Login para desbloquear la edición, y puerta del factory reset.
 3. Si no, valida longitudes y compara contra lo guardado: deriva la contraseña con el salt de NVS y compara el resultado en tiempo constante. En éxito emite token (no reinicia); si no coinciden → `MISMATCH_CREDENTIALS` y se suma un fallo.
 
 ```json
-{ "status": true, "message": "Acceso concedido.", "token": "a1b2c3…" }
+{ "status": true, "code": "LOGIN_OK", "message": "Acceso concedido.", "token": "a1b2c3…" }
 ```
 
 ---
@@ -272,7 +272,7 @@ Cierra el cultivo actual y deja el equipo listo para empezar otro. Es la operaci
 | Handler | `handleNewCrop` → `Plant::startNewCrop` |
 | Cuerpo | `{"token": "<hex 32>"}` |
 | Autorización | **Token de sesión obligatorio** |
-| Respuesta | Sobre `{status, message}` |
+| Respuesta | Sobre `{status, code, message}` |
 
 ```bash
 curl -X POST http://192.168.4.1/newcrop \
@@ -382,10 +382,10 @@ sin ella `Update.begin()` falla y responde `500`.
 
 | Situación | HTTP | Cuerpo |
 |---|---|---|
-| Instalación correcta | 200 | `{"status":true,"message":"Firmware instalado. El equipo se reinicia."}` (y reinicia) |
-| Token ausente/expirado | 401 | `{"status":false,"message":"Tu sesión expiró. Inicia sesión y reintenta."}` |
-| No entró por el AP | 403 | `{"status":false,"message":"La actualización solo se permite desde la red del equipo (AP)."}` |
-| Fallo de escritura / sin doble slot / `.bin` inválido | 500 | `{"status":false,"message":"No se pudo instalar el firmware. El equipo conserva el anterior."}` |
+| Instalación correcta | 200 | `{"status":true,"code":"OTA_OK","message":"Firmware instalado. El equipo se reinicia."}` (y reinicia) |
+| Token ausente/expirado | 401 | `{"status":false,"code":"OTA_SESSION_EXPIRED","message":"Tu sesión expiró. Inicia sesión y reintenta."}` |
+| No entró por el AP | 403 | `{"status":false,"code":"OTA_REQUIRES_AP","message":"La actualización solo se permite desde la red del equipo (AP)."}` |
+| Fallo de escritura / sin doble slot / `.bin` inválido | 500 | `{"status":false,"code":"OTA_FAILED","message":"No se pudo instalar el firmware. El equipo conserva el anterior."}` |
 
 ```bash
 # El token se obtiene del login (POST /authusercredentials).
@@ -405,7 +405,7 @@ curl -F "firmware=@firmware.bin" \
 Logout. Invalida la sesión en el dispositivo (`clearSession()`); el front además limpia su token de `localStorage`.
 
 ```json
-{ "status": true, "message": "Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant." }
+{ "status": true, "code": "LOGOUT", "message": "Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant." }
 ```
 
 ---
