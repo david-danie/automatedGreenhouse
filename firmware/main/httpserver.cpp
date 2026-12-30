@@ -184,9 +184,9 @@ static esp_err_t onOpen(httpd_handle_t, int sockfd) {
 }
 
 // Emite respuesta de login/registro OK con el token de sesión.
-static esp_err_t sendAuthOk(httpd_req_t* req, const char* msg) {
+static esp_err_t sendAuthOk(httpd_req_t* req, const char* code, const char* msg) {
     std::string token = session::issueToken();
-    std::string body = std::string("{\"status\":true,\"message\":\"") + msg +
+    std::string body = std::string("{\"status\":true,\"code\":\"") + code + "\",\"message\":\"" + msg +
                        "\",\"token\":\"" + token + "\"}";
     httpd_resp_set_status(req, "200 OK");
     httpd_resp_set_type(req, "application/json");
@@ -198,7 +198,7 @@ static esp_err_t userCredHandler(httpd_req_t* req) {
     std::string body;
     if (!readBody(req, body)) return httpresp::send(req, INVALID_JSON);
     requestStatus st = auth::registerUser(body);
-    if (st == STATUS_OK) return sendAuthOk(req, "Usuario registrado.");
+    if (st == STATUS_OK) return sendAuthOk(req, "USER_REGISTERED", "Usuario registrado.");
     return httpresp::send(req, st);
 }
 
@@ -207,7 +207,7 @@ static esp_err_t authHandler(httpd_req_t* req) {
     std::string body;
     if (!readBody(req, body)) return httpresp::send(req, INVALID_JSON);
     requestStatus st = auth::loginUser(body, fromAP(req));
-    if (st == STATUS_OK) return sendAuthOk(req, "Acceso concedido.");
+    if (st == STATUS_OK) return sendAuthOk(req, "LOGIN_OK", "Acceso concedido.");
     esp_err_t r = httpresp::send(req, st);
     if (st == HARD_RESET) {                 // reset: responde y reinicia
         actuators::setBuzzer(true); vTaskDelay(pdMS_TO_TICKS(600)); actuators::setBuzzer(false);
@@ -248,7 +248,7 @@ static esp_err_t exitHandler(httpd_req_t* req) {
     session::clear();
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_send(req,
-        "{\"status\":true,\"message\":\"Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.\"}",
+        "{\"status\":true,\"code\":\"LOGOUT\",\"message\":\"Desconectado correctamente. Ya puedes cerrar esta ventana y desconectarte de la red SmartPlant.\"}",
         HTTPD_RESP_USE_STRLEN);
 }
 
@@ -264,14 +264,14 @@ static esp_err_t otaUpdateHandler(httpd_req_t* req) {
         httpd_resp_set_status(req, "401 Unauthorized");
         httpd_resp_set_type(req, "application/json");
         return httpd_resp_send(req,
-            "{\"status\":false,\"message\":\"Tu sesión expiró. Inicia sesión y reintenta.\"}",
+            "{\"status\":false,\"code\":\"OTA_SESSION_EXPIRED\",\"message\":\"Tu sesión expiró. Inicia sesión y reintenta.\"}",
             HTTPD_RESP_USE_STRLEN);
     }
     if (!fromAP(req)) {
         httpd_resp_set_status(req, "403 Forbidden");
         httpd_resp_set_type(req, "application/json");
         return httpd_resp_send(req,
-            "{\"status\":false,\"message\":\"La actualización solo se permite desde la red del equipo (AP).\"}",
+            "{\"status\":false,\"code\":\"OTA_REQUIRES_AP\",\"message\":\"La actualización solo se permite desde la red del equipo (AP).\"}",
             HTTPD_RESP_USE_STRLEN);
     }
 
@@ -279,7 +279,7 @@ static esp_err_t otaUpdateHandler(httpd_req_t* req) {
         httpd_resp_set_status(req, "500 Internal Server Error");
         httpd_resp_set_type(req, "application/json");
         return httpd_resp_send(req,
-            "{\"status\":false,\"message\":\"No se pudo iniciar la actualización.\"}",
+            "{\"status\":false,\"code\":\"OTA_START_FAILED\",\"message\":\"No se pudo iniciar la actualización.\"}",
             HTTPD_RESP_USE_STRLEN);
     }
 
@@ -302,14 +302,14 @@ static esp_err_t otaUpdateHandler(httpd_req_t* req) {
         httpd_resp_set_status(req, "500 Internal Server Error");
         httpd_resp_set_type(req, "application/json");
         return httpd_resp_send(req,
-            "{\"status\":false,\"message\":\"No se pudo instalar el firmware. El equipo conserva el anterior.\"}",
+            "{\"status\":false,\"code\":\"OTA_FAILED\",\"message\":\"No se pudo instalar el firmware. El equipo conserva el anterior.\"}",
             HTTPD_RESP_USE_STRLEN);
     }
 
     // Éxito: responde, pita (1 largo) y reinicia al firmware nuevo.
     httpd_resp_set_type(req, "application/json");
     httpd_resp_send(req,
-        "{\"status\":true,\"message\":\"Firmware instalado. El equipo se reinicia.\"}",
+        "{\"status\":true,\"code\":\"OTA_OK\",\"message\":\"Firmware instalado. El equipo se reinicia.\"}",
         HTTPD_RESP_USE_STRLEN);
     actuators::setBuzzer(true); vTaskDelay(pdMS_TO_TICKS(600)); actuators::setBuzzer(false);
     vTaskDelay(pdMS_TO_TICKS(400));
